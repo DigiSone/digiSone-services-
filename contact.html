@@ -49,18 +49,18 @@
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: start;" class="contact-wrapper">
             <div class="contact-form reveal" style="background: white; padding: 50px; border-radius: 24px; border: 1px solid var(--border); box-shadow: var(--shadow-lg);">
                 <h2 style="font-size: 1.8rem; margin-bottom: 30px;">Send Us a Message</h2>
-                <form onsubmit="event.preventDefault(); alert('Message Sent! We will contact you within 24 hours.');">
+                <form id="contactForm">
                     <div style="margin-bottom: 20px;">
                         <label style="display: block; font-weight: 600; margin-bottom: 8px;">Full Name *</label>
-                        <input type="text" required placeholder="John Doe" style="width: 100%; padding: 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); outline: none;">
+                        <input type="text" name="name" autocomplete="name" required placeholder="John Doe" style="width: 100%; padding: 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); outline: none;">
                     </div>
                     <div style="margin-bottom: 20px;">
                         <label style="display: block; font-weight: 600; margin-bottom: 8px;">Business Email *</label>
-                        <input type="email" required placeholder="john@company.com" style="width: 100%; padding: 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); outline: none;">
+                        <input type="email" name="email" autocomplete="email" required placeholder="john@company.com" style="width: 100%; padding: 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); outline: none;">
                     </div>
                     <div style="margin-bottom: 20px;">
                         <label style="display: block; font-weight: 600; margin-bottom: 8px;">Service Interested In *</label>
-                        <select style="width: 100%; padding: 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); outline: none;" required>
+                        <select name="service" style="width: 100%; padding: 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); outline: none;" required>
                             <option value="">Select a Service</option>
                             <option>Website Development</option>
                             <option>SEO & Indexing</option>
@@ -72,10 +72,19 @@
                     </div>
                     <div style="margin-bottom: 20px;">
                         <label style="display: block; font-weight: 600; margin-bottom: 8px;">Tell Us About Your Project *</label>
-                        <textarea required placeholder="Requirements, timeline, budget, etc." rows="5" style="width: 100%; padding: 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); outline: none; resize: vertical;"></textarea>
+                        <textarea name="message" required minlength="10" placeholder="Requirements, timeline, budget, etc." rows="5" style="width: 100%; padding: 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); outline: none; resize: vertical;"></textarea>
                     </div>
-                    <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; padding: 18px;">Send Message <i class="fa-solid fa-paper-plane"></i></button>
-                </form>
+                    
+                    <div aria-hidden="true"
+                         style="position:absolute;left:-10000px;">
+                        <label>Leave this field empty
+                          <input name="website" tabindex="-1"
+                                 autocomplete="off">
+                        </label>
+                    </div>
+<button type="submit" class="btn-primary" style="width: 100%; justify-content: center; padding: 18px;">Send Message <i class="fa-solid fa-paper-plane"></i></button>
+                <p id="contactFormStatus" role="status" aria-live="polite"></p>
+</form>
             </div>
 
             <div class="reveal">
