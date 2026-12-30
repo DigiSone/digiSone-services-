@@ -1,0 +1,14 @@
+name = "digisone-services"
+account_id = "94f5927655873139c4552af9678e3e36"
+pages_build_output_dir = ""
+compatibility_date = "2026-11-14"
+
+[[env.production.d1_databases]]
+database_id = "be681117-6125-4e75-8843-b3d97dbed84e"
+binding = "DB"
+database_name = "digisone-leads-db"
+
+[[env.preview.d1_databases]]
+database_id = "287e6a7d-af1c-4e63-b22f-6ee6026687fe"
+binding = "DB"
+database_name = "digisone-leads-preview-db"
