@@ -23,7 +23,7 @@
 </head>
 <body>
     <nav class="navbar">
-        <a href="index.html" class="logo"><svg width="40" height="40" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#6366f1;stop-opacity:1" /><stop offset="100%" style="stop-color:#ec4899;stop-opacity:1" /></linearGradient></defs><circle cx="50" cy="50" r="45" fill="url(#grad)" /><text x="50" y="65" font-family="Inter, sans-serif" font-size="45" font-weight="900" fill="white" text-anchor="middle">V</text></svg> DigiSone <span>Services</span></a>
+        <a href="index.html" class="logo"><svg width="40" height="40" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ds-grad-2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#6366f1;stop-opacity:1" /><stop offset="100%" style="stop-color:#ec4899;stop-opacity:1" /></linearGradient></defs><circle cx="50" cy="50" r="45" fill="url(#ds-grad-2)" /><text x="50" y="65" font-family="Inter, sans-serif" font-size="45" font-weight="900" fill="white" text-anchor="middle">V</text></svg> DigiSone <span>Services</span></a>
         <ul class="nav-links">
             <li><a href="index.html" class="">Home</a></li>
             <li class="dropdown">
@@ -63,16 +63,16 @@
                 <h2 style="font-size: 1.8rem; margin-bottom: 30px;">Send Us a Message</h2>
                 <form id="contactForm">
                     <div style="margin-bottom: 20px;">
-                        <label style="display: block; font-weight: 600; margin-bottom: 8px;">Full Name *</label>
-                        <input type="text" name="name" autocomplete="name" required placeholder="John Doe" style="width: 100%; padding: 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); outline: none;">
+                        <label for="contact-name" style="display: block; font-weight: 600; margin-bottom: 8px;">Full Name *</label>
+                        <input id="contact-name" type="text" name="name" autocomplete="name" required placeholder="John Doe" style="width: 100%; padding: 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); outline: none;">
                     </div>
                     <div style="margin-bottom: 20px;">
-                        <label style="display: block; font-weight: 600; margin-bottom: 8px;">Business Email *</label>
-                        <input type="email" name="email" autocomplete="email" required placeholder="john@company.com" style="width: 100%; padding: 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); outline: none;">
+                        <label for="contact-email" style="display: block; font-weight: 600; margin-bottom: 8px;">Business Email *</label>
+                        <input id="contact-email" type="email" name="email" autocomplete="email" required placeholder="john@company.com" style="width: 100%; padding: 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); outline: none;">
                     </div>
                     <div style="margin-bottom: 20px;">
-                        <label style="display: block; font-weight: 600; margin-bottom: 8px;">Service Interested In *</label>
-                        <select name="service" style="width: 100%; padding: 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); outline: none;" required>
+                        <label for="contact-service" style="display: block; font-weight: 600; margin-bottom: 8px;">Service Interested In *</label>
+                        <select id="contact-service" name="service" style="width: 100%; padding: 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); outline: none;" required>
                             <option value="">Select a Service</option>
                             <option>Website Development</option>
                             <option>SEO & Indexing</option>
@@ -83,8 +83,8 @@
                         </select>
                     </div>
                     <div style="margin-bottom: 20px;">
-                        <label style="display: block; font-weight: 600; margin-bottom: 8px;">Tell Us About Your Project *</label>
-                        <textarea name="message" required minlength="10" placeholder="Requirements, timeline, budget, etc." rows="5" style="width: 100%; padding: 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); outline: none; resize: vertical;"></textarea>
+                        <label for="contact-message" style="display: block; font-weight: 600; margin-bottom: 8px;">Tell Us About Your Project *</label>
+                        <textarea id="contact-message" name="message" required minlength="10" placeholder="Requirements, timeline, budget, etc." rows="5" style="width: 100%; padding: 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); outline: none; resize: vertical;"></textarea>
                     </div>
 
                     <div aria-hidden="true"
@@ -156,7 +156,7 @@
     <footer>
         <div class="footer-grid">
             <div class="footer-brand">
-                <h3><svg width="40" height="40" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#6366f1;stop-opacity:1" /><stop offset="100%" style="stop-color:#ec4899;stop-opacity:1" /></linearGradient></defs><circle cx="50" cy="50" r="45" fill="url(#grad)" /><text x="50" y="65" font-family="Inter, sans-serif" font-size="45" font-weight="900" fill="white" text-anchor="middle">V</text></svg> DigiSone Services</h3>
+                <h3><svg width="40" height="40" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ds-grad-1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#6366f1;stop-opacity:1" /><stop offset="100%" style="stop-color:#ec4899;stop-opacity:1" /></linearGradient></defs><circle cx="50" cy="50" r="45" fill="url(#ds-grad-1)" /><text x="50" y="65" font-family="Inter, sans-serif" font-size="45" font-weight="900" fill="white" text-anchor="middle">V</text></svg> DigiSone Services</h3>
                 <p>A premium initiative by DigiSone Global Enterprises.</p>
                 <p><i class="fa-solid fa-envelope"></i> info@digisone.com</p>
                 <p><i class="fa-solid fa-location-dot"></i> Robertsganj, UP, India</p>

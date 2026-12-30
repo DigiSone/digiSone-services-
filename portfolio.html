@@ -14,7 +14,7 @@
         .portfolio-photo { flex: 0 0 280px; position: relative; }
         .portfolio-photo img { width: 280px; height: 340px; object-fit: cover; border-radius: 24px; box-shadow: var(--shadow-lg); border: 6px solid white; }
         .portfolio-info { flex: 1; min-width: 300px; }
-        .portfolio-info h1 { font-size: 3rem; margin-bottom: 10px; font-weight: 800; letter-spacing: -1.5px; line-height: 1.1; }
+        .portfolio-info h1, .portfolio-info h2 { font-size: 3rem; margin-bottom: 10px; font-weight: 800; letter-spacing: -1.5px; line-height: 1.1; }
         .portfolio-roles { display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 20px; }
         .portfolio-roles span { color: var(--primary); font-weight: 700; font-size: 1.1rem; display: flex; align-items: center; gap: 5px; }
         .portfolio-roles span::before { content: '➤'; font-size: 0.9rem; }
@@ -53,7 +53,7 @@
         
         @media (max-width: 768px) {
             .portfolio-hero { text-align: center; justify-content: center; }
-            .portfolio-info h1 { font-size: 2.2rem; }
+            .portfolio-info h1, .portfolio-info h2 { font-size: 2.2rem; }
             .portfolio-roles, .portfolio-contact { justify-content: center; }
             .portfolio-photo img { width: 220px; height: 260px; }
         }
@@ -62,7 +62,7 @@
 <body>
     <!-- NAVBAR -->
     <nav class="navbar">
-        <a href="index.html" class="logo"><svg width="40" height="40" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#6366f1;stop-opacity:1" /><stop offset="100%" style="stop-color:#ec4899;stop-opacity:1" /></linearGradient></defs><circle cx="50" cy="50" r="45" fill="url(#grad)" /><text x="50" y="65" font-family="Inter, sans-serif" font-size="45" font-weight="900" fill="white" text-anchor="middle">V</text></svg> DigiSone <span>Services</span></a>
+        <a href="index.html" class="logo"><svg width="40" height="40" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ds-grad-2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#6366f1;stop-opacity:1" /><stop offset="100%" style="stop-color:#ec4899;stop-opacity:1" /></linearGradient></defs><circle cx="50" cy="50" r="45" fill="url(#ds-grad-2)" /><text x="50" y="65" font-family="Inter, sans-serif" font-size="45" font-weight="900" fill="white" text-anchor="middle">V</text></svg> DigiSone <span>Services</span></a>
         <ul class="nav-links">
             <li><a href="index.html">Home</a></li>
             <li class="dropdown">
@@ -104,7 +104,7 @@
                 <img src="profile.jpg" alt="Vikas Kumar Mishra">
             </div>
             <div class="portfolio-info">
-                <h1>Vikas Kumar Mishra</h1>
+                <h2>Vikas Kumar Mishra</h2>
                 <div class="portfolio-roles">
                     <span>WordPress Developer</span>
                     <span>Web Developer</span>
@@ -391,7 +391,7 @@
     <footer>
         <div class="footer-grid">
             <div class="footer-brand">
-                <h3><svg width="40" height="40" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#6366f1;stop-opacity:1" /><stop offset="100%" style="stop-color:#ec4899;stop-opacity:1" /></linearGradient></defs><circle cx="50" cy="50" r="45" fill="url(#grad)" /><text x="50" y="65" font-family="Inter, sans-serif" font-size="45" font-weight="900" fill="white" text-anchor="middle">V</text></svg> DigiSone Services</h3>
+                <h3><svg width="40" height="40" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ds-grad-1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#6366f1;stop-opacity:1" /><stop offset="100%" style="stop-color:#ec4899;stop-opacity:1" /></linearGradient></defs><circle cx="50" cy="50" r="45" fill="url(#ds-grad-1)" /><text x="50" y="65" font-family="Inter, sans-serif" font-size="45" font-weight="900" fill="white" text-anchor="middle">V</text></svg> DigiSone Services</h3>
                 <p>A premium initiative by DigiSone Global Enterprises.</p>
                 <p><i class="fa-solid fa-envelope"></i> info@digisone.com</p>
             </div>
