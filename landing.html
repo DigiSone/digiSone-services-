@@ -46,7 +46,52 @@
             .landing-hero h1 { font-size: 2.5rem; }
             .stats-strip { grid-template-columns: 1fr 1fr; }
         }
-    </style>
+
+
+        /* DIGISONE OVERFLOW FIX V1 */
+        .stats-strip,
+        .stat-box {
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .stat-box h3,
+        .stat-box p {
+            overflow-wrap: anywhere;
+        }
+
+        @media (max-width: 640px) {
+            .stats-strip {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 14px;
+                width: 100%;
+            }
+
+            .stat-box {
+                padding: 22px 14px;
+            }
+
+            .stat-box h3 {
+                font-size: clamp(1.7rem, 7vw, 2.3rem);
+            }
+        }
+
+        @media (max-width: 380px) {
+            .stats-strip {
+                gap: 10px;
+            }
+
+            .stat-box {
+                padding: 18px 10px;
+            }
+
+            .stat-box p {
+                font-size: 0.78rem;
+            }
+        }
+        /* End DIGISONE OVERFLOW FIX V1 */
+
+</style>
 </head>
 <body>
     <!-- NAVBAR (Custom for Single Page) -->
@@ -330,11 +375,11 @@
         document.addEventListener('DOMContentLoaded', function() {
             window.addEventListener('scroll', function() {
                 document.querySelectorAll('.reveal').forEach(function(el) {
-                    if (el.getBoundingClientRect().top < window.innerHeight - 50) el.classList.add('active');
+                    if (el.getBoundingClientRect().top < window.innerHeight - 50) el.classList.add('is-visible');
                 });
             });
             document.querySelectorAll('.reveal').forEach(function(el) {
-                if (el.getBoundingClientRect().top < window.innerHeight - 50) el.classList.add('active');
+                if (el.getBoundingClientRect().top < window.innerHeight - 50) el.classList.add('is-visible');
             });
             // Smooth scroll
             document.querySelectorAll('a[href^="#"]').forEach(function(anchor) {

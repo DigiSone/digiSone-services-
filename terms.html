@@ -137,21 +137,7 @@
         </div>
         <div class="footer-bottom">&copy; 2024 DigiSone Global Enterprises. All Rights Reserved.</div>
     </footer>
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            window.addEventListener('scroll', function() {
-                document.querySelectorAll('.reveal').forEach(function(el) {
-                    if (el.getBoundingClientRect().top < window.innerHeight - 50) el.classList.add('active');
-                });
-            });
-            document.querySelectorAll('.reveal').forEach(function(el) {
-                if (el.getBoundingClientRect().top < window.innerHeight - 50) el.classList.add('active');
-            });
-        });
-        function toggleMenu() {
-            document.querySelector('.mobile-menu').classList.toggle('active');
-        }
-    </script>
+    <script src="script.js" defer></script>
     
 </body>
 </html>

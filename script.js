@@ -2,12 +2,12 @@ document.addEventListener('DOMContentLoaded', () => {
     // Scroll Reveal
     window.addEventListener('scroll', () => {
         document.querySelectorAll('.reveal').forEach(el => {
-            if (el.getBoundingClientRect().top < window.innerHeight - 50) el.classList.add('active');
+            if (el.getBoundingClientRect().top < window.innerHeight - 50) el.classList.add('is-visible');
         });
     });
     // Trigger on load
     document.querySelectorAll('.reveal').forEach(el => {
-        if (el.getBoundingClientRect().top < window.innerHeight - 50) el.classList.add('active');
+        if (el.getBoundingClientRect().top < window.innerHeight - 50) el.classList.add('is-visible');
     });
 
     // FAQ Accordion

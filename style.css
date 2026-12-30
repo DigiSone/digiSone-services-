@@ -107,7 +107,7 @@ footer { background: var(--surface); padding: 80px 5% 30px; border-top: 1px soli
 .footer-bottom { text-align: center; color: var(--muted); border-top: 1px solid var(--border); padding-top: 30px; font-size: 0.85rem; }
 
 .reveal { opacity: 0; transform: translateY(40px); transition: 0.9s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-.reveal.active { opacity: 1; transform: translateY(0); }
+.reveal.is-visible { opacity: 1; transform: translateY(0); }
 
 @media (max-width: 1024px) { .bento-grid { grid-template-columns: 1fr; } .bento-large { grid-column: span 1; } }
 @media (max-width: 768px) { 
@@ -117,3 +117,276 @@ footer { background: var(--surface); padding: 80px 5% 30px; border-top: 1px soli
     .footer-grid { grid-template-columns: 1fr; }
     .hero-buttons { flex-direction: column; }
 }
+
+
+
+/* DIGISONE RESPONSIVE HARDENING V1 */
+
+/* Global overflow, media and text safety */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-padding-top: 90px;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+body {
+    max-width: 100%;
+    overflow-x: clip;
+}
+
+img, picture, video, iframe, canvas, svg {
+    max-width: 100%;
+}
+
+img, video {
+    height: auto;
+}
+
+pre, code {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+h1, h2, h3, h4, p, a, li {
+    overflow-wrap: break-word;
+}
+
+button, input, select, textarea {
+    max-width: 100%;
+    font: inherit;
+}
+
+button, a, input, select, textarea {
+    touch-action: manipulation;
+}
+
+/* Responsive grids */
+.grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+}
+
+.bento-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.bento-item, .card, .price-card, .addon-card,
+.service-card, .project-card {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.section, .page-header {
+    min-width: 0;
+}
+
+@media (max-width: 1024px) {
+    .bento-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .bento-large {
+        grid-column: auto;
+    }
+}
+
+@media (max-width: 768px) {
+    html {
+        scroll-padding-top: 80px;
+    }
+
+    .navbar {
+        padding: 14px 5%;
+        gap: 12px;
+    }
+
+    .mobile-menu {
+        left: 0;
+        right: 0;
+        width: 100%;
+        max-width: 100%;
+        max-height: calc(100dvh - 70px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    .section {
+        padding: 72px 5%;
+    }
+
+    .page-header {
+        padding: 125px 5% 55px;
+    }
+
+    .page-header h1 {
+        font-size: clamp(2rem, 7vw, 2.7rem);
+        line-height: 1.15;
+        overflow-wrap: anywhere;
+    }
+
+    .section-header {
+        max-width: 100%;
+    }
+
+    .grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .bento-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .bento-item, .card {
+        padding: clamp(20px, 5vw, 32px);
+    }
+
+    .footer-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 28px;
+    }
+
+    .hero-buttons {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .hero-buttons > *,
+    .btn-primary,
+    .btn-secondary {
+        max-width: 100%;
+    }
+
+    .process-step, .job-card, .perk-card {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .price-card, .addon-card {
+        min-width: 0 !important;
+        width: 100%;
+    }
+
+    [style*="min-width: 300px"] {
+        min-width: 0 !important;
+        max-width: 100%;
+    }
+
+    input, select, textarea {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .faq-question {
+        cursor: pointer;
+        min-height: 44px;
+    }
+
+    .menu-toggle, button, .btn-primary, .btn-secondary {
+        min-height: 44px;
+    }
+}
+
+@media (max-width: 480px) {
+    .section {
+        padding: 58px 5%;
+    }
+
+    .page-header {
+        padding-top: 112px;
+        padding-bottom: 42px;
+    }
+
+    .page-header h1 {
+        font-size: clamp(1.8rem, 8vw, 2.35rem);
+    }
+
+    .section h2 {
+        font-size: clamp(1.45rem, 6vw, 2rem);
+    }
+
+    .bento-item, .card {
+        padding: 20px;
+    }
+
+    .btn-primary, .btn-secondary {
+        white-space: normal;
+        text-align: center;
+    }
+
+    .marquee {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 360px) {
+    .navbar {
+        padding-left: 4%;
+        padding-right: 4%;
+    }
+
+    .section, .page-header {
+        padding-left: 4%;
+        padding-right: 4%;
+    }
+
+    .logo {
+        max-width: 70%;
+        overflow-wrap: anywhere;
+    }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* End DIGISONE RESPONSIVE HARDENING V1 */
+
+
+/* DIGISONE OVERFLOW FIX V1 */
+
+/* Contact layout: preserve desktop columns, prevent mobile min-content overflow. */
+.contact-wrapper {
+    min-width: 0;
+}
+
+.contact-wrapper > * {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.contact-wrapper .card {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+    .contact-wrapper {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 28px !important;
+    }
+
+    .contact-wrapper .contact-form {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        padding: clamp(20px, 5vw, 36px) !important;
+    }
+
+    .contact-wrapper input,
+    .contact-wrapper select,
+    .contact-wrapper textarea {
+        max-width: 100%;
+        min-width: 0;
+    }
+}
+
+/* End DIGISONE OVERFLOW FIX V1 */

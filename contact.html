@@ -8,6 +8,18 @@
     <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style id="contact-faq-visibility-fix">
+.faq-answer {
+    max-height: 0;
+    padding: 0 25px;
+}
+.faq-item.active .faq-answer {
+    max-height: 500px;
+    padding: 0 25px 25px;
+}
+</style>
+
 </head>
 <body>
     <nav class="navbar">
@@ -132,11 +144,11 @@
         <div style="max-width: 900px; margin: 0 auto;">
             <div class="faq-item reveal" style="background: white; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 15px; overflow: hidden;">
                 <div class="faq-question" style="padding: 25px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 1.1rem; color: var(--text);">How soon can you start my project? <i class="fa-solid fa-chevron-down"></i></div>
-                <div class="faq-answer" style="max-height: 0; overflow: hidden; transition: max-height 0.4s ease-out, padding 0.3s; padding: 0 25px; color: var(--muted);"><p style="padding-bottom: 25px;">Once we agree on the scope and timeline, we can usually start within 3-5 business days. For urgent projects, we offer expedited onboarding.</p></div>
+                <div class="faq-answer" style="overflow: hidden; transition: max-height 0.4s ease-out, padding 0.3s; color: var(--muted);"><p style="padding-bottom: 25px;">Once we agree on the scope and timeline, we can usually start within 3-5 business days. For urgent projects, we offer expedited onboarding.</p></div>
             </div>
             <div class="faq-item reveal" style="background: white; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 15px; overflow: hidden;">
                 <div class="faq-question" style="padding: 25px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 1.1rem; color: var(--text);">Do you work with international clients? <i class="fa-solid fa-chevron-down"></i></div>
-                <div class="faq-answer" style="max-height: 0; overflow: hidden; transition: max-height 0.4s ease-out, padding 0.3s; padding: 0 25px; color: var(--muted);"><p style="padding-bottom: 25px;">Absolutely. We have clients across the US, UK, Europe, and Asia. We handle time zone differences with flexible communication.</p></div>
+                <div class="faq-answer" style="overflow: hidden; transition: max-height 0.4s ease-out, padding 0.3s; color: var(--muted);"><p style="padding-bottom: 25px;">Absolutely. We have clients across the US, UK, Europe, and Asia. We handle time zone differences with flexible communication.</p></div>
             </div>
         </div>
     </section>

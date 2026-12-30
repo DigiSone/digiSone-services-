@@ -440,14 +440,14 @@
         // 6. Scroll Reveal
         window.addEventListener('scroll', () => {
             document.querySelectorAll('.reveal').forEach(el => {
-                if (el.getBoundingClientRect().top < window.innerHeight - 50) el.classList.add('active');
+                if (el.getBoundingClientRect().top < window.innerHeight - 50) el.classList.add('is-visible');
             });
             // Back to top
             const btt = document.getElementById('backToTop');
             if (window.scrollY > 500) btt.classList.add('show'); else btt.classList.remove('show');
         });
         document.querySelectorAll('.reveal').forEach(el => {
-            if (el.getBoundingClientRect().top < window.innerHeight - 50) el.classList.add('active');
+            if (el.getBoundingClientRect().top < window.innerHeight - 50) el.classList.add('is-visible');
         });
 
         // 7. 3D Tilt Effect

@@ -134,3 +134,258 @@ footer { text-align: center; padding: 40px; color: var(--text-muted); font-size:
     .timeline-item { width: 100%; padding-left: 50px; padding-right: 0; text-align: left !important; }
     .timeline-item::after { left: 10px !important; }
 }
+
+
+
+/* DIGISONE RESPONSIVE HARDENING V1 */
+
+/* Global overflow and media safety */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-padding-top: 100px;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+body {
+    max-width: 100%;
+    overflow-x: clip;
+}
+
+img, picture, video, iframe, svg {
+    max-width: 100%;
+}
+
+img, video {
+    height: auto;
+}
+
+h1, h2, h3, p, a, li {
+    overflow-wrap: break-word;
+}
+
+.hero, .section, .resume-container, .contact-section {
+    min-width: 0;
+}
+
+.skills-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+
+.projects-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+}
+
+.project-card, .skill-card, .timeline-item {
+    min-width: 0;
+    max-width: 100%;
+}
+
+@media (max-width: 768px) {
+    html {
+        scroll-padding-top: 120px;
+    }
+
+    .navbar {
+        padding: 14px 5%;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    /* Portfolio has no separate mobile-menu control.
+       Keep its navigation links accessible on small screens. */
+    .navbar .nav-links {
+        display: flex !important;
+        flex-basis: 100%;
+        width: 100%;
+        max-width: 100%;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px 16px;
+        font-size: 0.85rem;
+    }
+
+    .hero {
+        min-height: auto;
+        padding: 155px 5% 60px;
+        gap: 32px;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .hero-text {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .hero-text h1 {
+        font-size: clamp(2.3rem, 9vw, 3rem);
+        line-height: 1.12;
+        overflow-wrap: anywhere;
+    }
+
+    .hero-image {
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+        max-height: 480px;
+        object-fit: cover;
+    }
+
+    .section {
+        padding: 65px 5%;
+    }
+
+    .skills-grid, .projects-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .timeline {
+        padding-left: 24px;
+    }
+
+    .timeline::before {
+        left: 7px;
+    }
+
+    .timeline-item {
+        width: 100% !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        padding-left: 12px;
+        padding-right: 0;
+        text-align: left !important;
+    }
+
+    .contact-section {
+        margin: 0 4%;
+        padding: 55px 20px;
+    }
+
+    .contact-section h2 {
+        font-size: clamp(1.8rem, 7vw, 2.5rem);
+    }
+
+    .contact-section a {
+        overflow-wrap: anywhere;
+    }
+
+    .resume-container {
+        width: 100%;
+        max-width: 100%;
+        padding-left: 5%;
+        padding-right: 5%;
+    }
+}
+
+@media (max-width: 480px) {
+    .navbar .nav-links {
+        gap: 8px 12px;
+        font-size: 0.78rem;
+    }
+
+    .hero {
+        padding-top: 165px;
+    }
+
+    .hero-text h1 {
+        font-size: clamp(2rem, 9vw, 2.6rem);
+    }
+
+    .hero-image {
+        max-height: 400px;
+    }
+
+    .section {
+        padding-top: 52px;
+        padding-bottom: 52px;
+    }
+
+    .contact-section {
+        padding: 42px 16px;
+    }
+}
+
+@media (max-width: 360px) {
+    .navbar {
+        padding-left: 4%;
+        padding-right: 4%;
+    }
+
+    .navbar .nav-links {
+        gap: 8px;
+        font-size: 0.74rem;
+    }
+
+    .hero {
+        padding-left: 4%;
+        padding-right: 4%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* End DIGISONE RESPONSIVE HARDENING V1 */
+
+
+/* DIGISONE OVERFLOW FIX V1 */
+
+/* Reset desktop alternating offsets on narrow screens. */
+@media (max-width: 768px) {
+    .timeline {
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 100%;
+        padding-left: 28px;
+        padding-right: 0;
+    }
+
+    .timeline::before {
+        left: 8px;
+        transform: none;
+    }
+
+    .timeline-item,
+    .timeline-item:nth-child(odd),
+    .timeline-item:nth-child(even) {
+        position: relative;
+        box-sizing: border-box;
+        left: 0 !important;
+        right: auto !important;
+        width: 100% !important;
+        max-width: 100%;
+        min-width: 0;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        padding: 20px 0 20px 18px;
+        text-align: left !important;
+    }
+
+    .timeline-item:nth-child(odd)::after,
+    .timeline-item:nth-child(even)::after {
+        left: -28px !important;
+        right: auto !important;
+    }
+
+    .timeline-date,
+    .timeline-role,
+    .timeline-company,
+    .timeline-desc {
+        max-width: 100%;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+}
+
+/* End DIGISONE OVERFLOW FIX V1 */
