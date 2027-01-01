@@ -98,7 +98,7 @@ export async function onRequestGet({ request, env }) {
 
     const customerId = context.customer.id;
 
-    const [projects, tickets, invoices, notifications, messages] =
+    const [projects, tasks, invoiceItems, tickets, invoices, notifications, messages] =
       await Promise.all([
         env.DB.prepare(`
           SELECT id, name, description, status, start_date, due_date,
@@ -107,6 +107,28 @@ export async function onRequestGet({ request, env }) {
           WHERE customer_id = ?
           ORDER BY created_at DESC
           LIMIT 100
+        `).bind(customerId).all(),
+
+        env.DB.prepare(`
+          SELECT t.id, t.project_id, t.title, t.description,
+                 t.status, t.priority, t.due_at, t.completed_at,
+                 t.created_at, t.updated_at
+          FROM project_tasks t
+          JOIN projects p ON p.id = t.project_id
+          WHERE p.customer_id = ?
+          ORDER BY t.created_at ASC
+          LIMIT 500
+        `).bind(customerId).all(),
+
+        env.DB.prepare(`
+          SELECT i.id AS invoice_id, i.invoice_number,
+                 ii.id, ii.description, ii.quantity,
+                 ii.unit_amount_minor, ii.line_total_minor
+          FROM invoice_items ii
+          JOIN invoices i ON i.id = ii.invoice_id
+          WHERE i.customer_id = ? AND i.status != 'draft'
+          ORDER BY i.created_at DESC, ii.rowid ASC
+          LIMIT 1000
         `).bind(customerId).all(),
 
         env.DB.prepare(`
@@ -151,8 +173,10 @@ export async function onRequestGet({ request, env }) {
       success: true,
       customer: context.customer,
       projects: projects.results || [],
+      tasks: tasks.results || [],
       tickets: tickets.results || [],
       invoices: invoices.results || [],
+      invoice_items: invoiceItems.results || [],
       notifications: notifications.results || [],
       messages: messages.results || []
     });

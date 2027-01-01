@@ -196,8 +196,10 @@ function renderList(id,items,renderer,empty){
 function render(data){
   portalData=data;
   const projects=arr(data.projects);
+  const tasks=arr(data.tasks);
   const tickets=arr(data.tickets);
   const invoices=arr(data.invoices);
+  const invoiceItems=arr(data.invoice_items);
   const notifications=arr(data.notifications);
   const messages=arr(data.messages);
   const unread=notifications.filter(n=>!n.read_at);
@@ -206,14 +208,28 @@ function render(data){
   $("invoiceCount").textContent=invoices.length;
   $("notificationCount").textContent=unread.length;
 
-  renderList("projectsList",projects,p=>`<div class="item"><div class="section-head"><div class="item-title">${safe(p.name||p.title||"Project")}</div><span class="pill ${statusClass(p.status)}">${safe(pretty(p.status))}</span></div><div class="item-meta">${safe(p.project_code||p.reference||"")} ${p.updated_at?"· Updated "+safe(date(p.updated_at)):""}</div></div>`,"No projects are currently linked to your account.");
+  renderList("projectsList",projects,p=>{
+    const projectTasks=tasks.filter(t=>t.project_id===p.id);
+    const taskMarkup=projectTasks.length
+      ? `<div class="item-meta"><strong>Tasks (${projectTasks.length})</strong></div>`+
+        projectTasks.map(t=>`<div class="item-meta" style="margin-top:7px;padding-left:10px;border-left:2px solid #dbe5ee"><strong>${safe(t.title)}</strong> · ${safe(pretty(t.status))} · ${safe(pretty(t.priority))}${t.due_at?" · Due "+safe(date(t.due_at)):""}</div>`).join("")
+      : `<div class="item-meta">No tasks have been added to this project yet.</div>`;
+    return `<div class="item"><div class="section-head"><div class="item-title">${safe(p.name||p.title||"Project")}</div><span class="pill ${statusClass(p.status)}">${safe(pretty(p.status))}</span></div><div class="item-meta">${safe(p.project_code||p.reference||"")} ${p.updated_at?"· Updated "+safe(date(p.updated_at)):""}</div>${taskMarkup}</div>`;
+  },"No projects are currently linked to your account.");
 
   renderList("ticketsList",tickets,t=>{
     const related=messages.filter(m=>m.ticket_id===t.id);
     return `<div class="item"><div class="section-head"><div class="item-title">${safe(t.subject||"Support request")}</div><span class="pill ${statusClass(t.status)}">${safe(pretty(t.status))}</span></div><div class="item-meta">${safe(t.ticket_number||t.id||"")} · ${safe(date(t.updated_at||t.created_at))} · ${related.length} visible message(s)</div><div class="actions">${String(t.status||"").toLowerCase()!=="closed"?`<button class="btn secondary reply-btn" data-ticket="${safe(t.id)}" type="button">Reply</button>`:""}</div></div>`;
   },"No support tickets yet. Create one if you need assistance.");
 
-  renderList("invoicesList",invoices,i=>`<div class="item"><div class="section-head"><div class="item-title">${safe(i.invoice_number||i.number||"Invoice")}</div><span class="pill ${statusClass(i.status)}">${safe(pretty(i.status))}</span></div><div class="item-meta">${safe(date(i.issued_at||i.created_at||i.due_at))} · ${safe(money(i))}</div></div>`,"No issued invoices are available.");
+  renderList("invoicesList",invoices,i=>{
+    const lines=invoiceItems.filter(line=>line.invoice_id===i.id);
+    const lineMarkup=lines.length
+      ? `<div class="item-meta" style="margin-top:9px"><strong>Invoice details</strong></div>`+
+        lines.map(line=>`<div class="item-meta" style="margin-top:5px">${safe(line.description)} · Qty ${safe(line.quantity)} · ${safe(money({amount_minor:line.line_total_minor,currency:i.currency}))}</div>`).join("")
+      : `<div class="item-meta">No line-item details are available.</div>`;
+    return `<div class="item"><div class="section-head"><div class="item-title">${safe(i.invoice_number||i.number||"Invoice")}</div><span class="pill ${statusClass(i.status)}">${safe(pretty(i.status))}</span></div><div class="item-meta">${safe(date(i.issued_at||i.created_at||i.due_at))} · ${safe(money(i))}</div>${lineMarkup}</div>`;
+  },"No issued invoices are available.");
 
   renderList("notificationsList",notifications,n=>`<div class="item"><div class="item-title">${safe(n.title||n.subject||"Account update")}</div><div class="item-meta">${safe(n.message||n.body||"")} · ${safe(date(n.created_at))}</div>${!n.read_at?`<div class="actions"><button class="btn secondary read-btn" data-notice="${safe(n.id)}" type="button">Mark as read</button></div>`:`<span class="pill gray">Read</span>`}</div>`,"You're all caught up.");
 
