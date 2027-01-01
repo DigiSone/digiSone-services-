@@ -265,6 +265,9 @@ $("logoutBtn").addEventListener("click",async()=>{
 function openTicketForm(mode,ticketId){
   $("ticketForm").reset();$("ticketMessageStatus").classList.add("hidden");
   const reply=mode==="reply";
+  // Hidden required fields must not block the reply form submission.
+  $("ticketSubject").required=!reply;
+  $("ticketSubject").disabled=reply;
   $("ticketAction").value=reply?"reply_ticket":"create_ticket";
   $("replyTicketId").value=ticketId||"";
   $("ticketPanelTitle").textContent=reply?"Reply to support ticket":"Create support ticket";
