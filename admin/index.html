@@ -107,6 +107,58 @@ tbody tr:hover{background:#fbfcff}
 .login-card .btn{width:100%;min-height:45px;margin-top:8px}
 .login-note{font-size:12px;color:var(--muted);margin-top:18px}
 .loading{padding:40px;text-align:center;color:var(--muted)}
+
+.workspace-nav{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 18px}
+.workspace-tab{border:1px solid var(--line);background:#fff;color:var(--muted);
+  padding:10px 16px;border-radius:11px;font-weight:750;font-size:13px}
+.workspace-tab[aria-selected="true"]{background:#edf3ff;border-color:#b9cbfa;color:var(--blue)}
+.workspace-tab:focus-visible,.btn:focus-visible,.field:focus-visible{
+  outline:3px solid rgba(36,87,214,.25);outline-offset:2px}
+.support-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(340px,.95fr);
+  gap:16px;align-items:start}
+.support-list,.ticket-detail{min-width:0;overflow:hidden}
+.support-table{min-width:650px}
+.support-table td{vertical-align:top}
+.ticket-open{border:0;background:transparent;color:var(--blue);font-weight:750;
+  padding:0;text-align:left;cursor:pointer}
+.ticket-open:hover{text-decoration:underline}
+.ticket-meta{font-size:11px;color:var(--muted);margin-top:4px}
+.priority-pill{display:inline-block;border-radius:30px;padding:4px 8px;
+  font-size:10px;font-weight:800;background:#f0f2f6;color:#4e5d72}
+.priority-urgent{background:#fff0f0;color:#b42335}
+.priority-high{background:#fff4e5;color:#9a5700}
+.priority-normal{background:#edf3ff;color:#3155a3}
+.priority-low{background:#edf7f3;color:#087451}
+.ticket-detail{padding:19px}
+.ticket-detail h2{font-size:18px;margin:0 0 5px;overflow-wrap:anywhere}
+.ticket-detail .subtitle{font-size:12px}
+.ticket-controls{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.ticket-controls .field{min-width:125px;max-width:100%;flex:1}
+.conversation{display:flex;flex-direction:column;gap:10px;max-height:390px;
+  overflow:auto;padding:12px 2px;border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line)}
+.message-card{border:1px solid var(--line);border-radius:12px;padding:11px 12px;
+  background:#fbfcff;overflow-wrap:anywhere}
+.message-card.internal{background:#fff8e9;border-color:#f0dfb9}
+.message-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  font-size:11px;color:var(--muted);margin-bottom:6px}
+.message-body{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.internal-label{font-size:10px;font-weight:800;color:#8b5a00}
+.reply-box{margin-top:14px}
+.reply-box label{display:block;font-size:12px;font-weight:750;margin:10px 0 6px}
+.reply-box textarea{width:100%;min-height:105px;resize:vertical}
+.reply-actions{display:flex;gap:12px;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;margin-top:10px}
+.reply-actions label{display:flex;align-items:center;gap:7px;font-size:12px;
+  font-weight:650;margin:0}
+.support-empty{padding:28px 16px;text-align:center;color:var(--muted);font-size:13px}
+@media(max-width:900px){.support-layout{grid-template-columns:1fr}}
+@media(max-width:650px){
+  .workspace-tab{flex:1}
+  .ticket-detail{padding:14px}
+  .ticket-controls .field{min-width:calc(50% - 5px)}
+}
+
 @media(max-width:650px){
  .topbar{height:62px;padding:0 15px}
  .user-label{display:none}
@@ -167,6 +219,14 @@ tbody tr:hover{background:#fbfcff}
 
   <div id="appNotice" class="notice" role="status" aria-live="polite" hidden></div>
 
+  <nav class="workspace-nav" aria-label="Business workspaces">
+    <button class="workspace-tab" type="button" data-workspace="leads"
+      aria-selected="true">Lead CRM</button>
+    <button class="workspace-tab" type="button" data-workspace="support"
+      aria-selected="false">Customer Support</button>
+  </nav>
+
+  <section id="leadWorkspace">
   <section class="panel toolbar" aria-label="Lead filters">
     <input id="searchInput" class="field search" type="search" placeholder="Search name, email, service or message…" maxlength="120">
     <select id="statusFilter" class="field status-filter" aria-label="Filter by status">
@@ -205,6 +265,108 @@ tbody tr:hover{background:#fbfcff}
       </div>
     </div>
   </section>
+  </section>
+
+  <section id="supportWorkspace" hidden>
+    <div class="page-heading">
+      <div>
+        <div class="eyebrow">Customer operations</div>
+        <h1>Support desk</h1>
+        <p class="subtitle">Review customer conversations, resolve issues and coordinate support ownership.</p>
+      </div>
+      <button id="supportRefreshBtn" class="btn" type="button">↻ Refresh tickets</button>
+    </div>
+
+    <section class="panel toolbar" aria-label="Support ticket filters">
+      <input id="ticketSearch" class="field search" type="search"
+        placeholder="Search ticket, customer, company or email…" maxlength="120">
+      <select id="ticketStatusFilter" class="field status-filter" aria-label="Filter tickets by status">
+        <option value="">All statuses</option>
+        <option value="open">Open</option>
+        <option value="in_progress">In progress</option>
+        <option value="waiting_customer">Waiting for customer</option>
+        <option value="resolved">Resolved</option>
+        <option value="closed">Closed</option>
+      </select>
+      <select id="ticketPriorityFilter" class="field status-filter" aria-label="Filter tickets by priority">
+        <option value="">All priorities</option>
+        <option value="urgent">Urgent</option>
+        <option value="high">High</option>
+        <option value="normal">Normal</option>
+        <option value="low">Low</option>
+      </select>
+      <button id="ticketSearchBtn" class="btn btn-primary" type="button">Search</button>
+    </section>
+
+    <div class="support-layout">
+      <section class="panel support-list" aria-label="Support tickets">
+        <div id="ticketLoading" class="loading">Loading support tickets…</div>
+        <div id="ticketTableArea" class="table-wrap" hidden>
+          <table class="support-table">
+            <thead><tr>
+              <th>Ticket / Customer</th><th>Priority</th><th>Status</th><th>Updated</th>
+            </tr></thead>
+            <tbody id="ticketRows"></tbody>
+          </table>
+          <div id="ticketEmpty" class="support-empty" hidden>
+            No support tickets match the current filters.
+          </div>
+        </div>
+        <div class="table-footer">
+          <span id="ticketCount">No tickets loaded</span>
+          <div class="pager">
+            <button id="ticketPrevBtn" class="btn" type="button" disabled>Previous</button>
+            <span id="ticketPageLabel">Page 1</span>
+            <button id="ticketNextBtn" class="btn" type="button" disabled>Next</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel ticket-detail" aria-label="Selected support ticket">
+        <div id="ticketDetailEmpty" class="support-empty">
+          Select a ticket to view its conversation and manage the case.
+        </div>
+        <div id="ticketDetailContent" hidden>
+          <h2 id="ticketSubject"></h2>
+          <p id="ticketCustomer" class="subtitle"></p>
+          <div id="ticketProject" class="ticket-meta"></div>
+
+          <div class="ticket-controls">
+            <select id="ticketDetailStatus" class="field" aria-label="Ticket status">
+              <option value="open">Open</option>
+              <option value="in_progress">In progress</option>
+              <option value="waiting_customer">Waiting for customer</option>
+              <option value="resolved">Resolved</option>
+              <option value="closed">Closed</option>
+            </select>
+            <select id="ticketDetailPriority" class="field" aria-label="Ticket priority">
+              <option value="urgent">Urgent</option>
+              <option value="high">High</option>
+              <option value="normal">Normal</option>
+              <option value="low">Low</option>
+            </select>
+            <select id="ticketAssignee" class="field" aria-label="Assign ticket">
+              <option value="">Unassigned</option>
+            </select>
+          </div>
+
+          <div id="ticketConversation" class="conversation" aria-live="polite"></div>
+
+          <form id="ticketReplyForm" class="reply-box">
+            <label for="ticketReplyMessage">Add a message</label>
+            <textarea id="ticketReplyMessage" class="field" maxlength="10000"
+              placeholder="Write a clear, helpful response…" required></textarea>
+            <div class="reply-actions">
+              <label><input id="ticketInternalNote" type="checkbox">
+                Internal note (visible only to the team)</label>
+              <button id="ticketSendBtn" class="btn btn-primary" type="submit">Send message</button>
+            </div>
+            <p class="ticket-meta">Internal notes are private. Unchecked messages are sent to the customer.</p>
+          </form>
+        </div>
+      </section>
+    </div>
+  </section>
 </main>
 
 <script>
@@ -214,7 +376,10 @@ tbody tr:hover{background:#fbfcff}
 const $ = (id) => document.getElementById(id);
 const state = {
   user: null, page: 1, limit: 25, totalPages: 0,
-  items: [], team: [], loading: false
+  items: [], team: [], loading: false,
+  workspace: "leads", ticketPage: 1, ticketLimit: 25,
+  ticketTotalPages: 0, tickets: [], selectedTicket: null,
+  ticketLoading: false, ticketDetailLoading: false
 };
 
 const statuses = ["new","contacted","qualified","proposal","won","lost","spam"];
@@ -384,15 +549,320 @@ async function updateLead(id, patch, control) {
   }
 }
 
+
+function canManageTickets() {
+  return isManager();
+}
+
+function setWorkspace(name) {
+  if (name !== "leads" && name !== "support") return;
+  state.workspace = name;
+  $("leadWorkspace").hidden = name !== "leads";
+  $("supportWorkspace").hidden = name !== "support";
+  document.querySelectorAll("[data-workspace]").forEach(button => {
+    button.setAttribute("aria-selected", String(button.dataset.workspace === name));
+  });
+  $("refreshBtn").textContent = name === "leads" ? "↻ Refresh data" : "↻ Refresh tickets";
+  if (name === "support" && !state.tickets.length) loadTickets();
+}
+
+function ticketStatusLabel(status) {
+  return ({
+    open:"Open", in_progress:"In progress",
+    waiting_customer:"Waiting for customer", resolved:"Resolved", closed:"Closed"
+  })[status] || status;
+}
+
+function ticketPriorityClass(priority) {
+  return "priority-pill priority-" + (["urgent","high","normal","low"].includes(priority) ? priority : "normal");
+}
+
+function renderTicketRows() {
+  $("ticketRows").innerHTML = state.tickets.map(ticket => `
+    <tr>
+      <td>
+        <button class="ticket-open" type="button" data-ticket-open="${escapeHTML(ticket.id)}">
+          ${escapeHTML(ticket.subject)}
+        </button>
+        <div class="ticket-meta">${escapeHTML(ticket.contact_name || "Customer")}
+          ${ticket.company_name ? " · " + escapeHTML(ticket.company_name) : ""}</div>
+        <div class="ticket-meta">${escapeHTML(ticket.email || "")}</div>
+      </td>
+      <td><span class="${ticketPriorityClass(ticket.priority)}">${escapeHTML(ticket.priority)}</span></td>
+      <td><span class="status-pill">${escapeHTML(ticketStatusLabel(ticket.status))}</span></td>
+      <td>${escapeHTML(ticket.updated_at || ticket.created_at || "—")}</td>
+    </tr>
+  `).join("");
+
+  $("ticketEmpty").hidden = state.tickets.length !== 0;
+  $("ticketTableArea").hidden = false;
+  $("ticketLoading").hidden = true;
+  $("ticketCount").textContent =
+    `${state.tickets.length} shown · ${state.ticketTotalPages ? "Page " + state.ticketPage + " of " + state.ticketTotalPages : "No pages"}`;
+  $("ticketPageLabel").textContent = `Page ${state.ticketPage}`;
+  $("ticketPrevBtn").disabled = state.ticketPage <= 1 || state.ticketLoading;
+  $("ticketNextBtn").disabled =
+    state.ticketPage >= state.ticketTotalPages || state.ticketLoading;
+}
+
+async function loadTickets() {
+  if (state.ticketLoading || !state.user) return;
+  state.ticketLoading = true;
+  $("ticketLoading").hidden = false;
+  $("ticketTableArea").hidden = true;
+
+  const params = new URLSearchParams({
+    page: String(state.ticketPage), limit: String(state.ticketLimit)
+  });
+  const q = $("ticketSearch").value.trim();
+  const status = $("ticketStatusFilter").value;
+  const priority = $("ticketPriorityFilter").value;
+  if (q) params.set("q", q);
+  if (status) params.set("status", status);
+  if (priority) params.set("priority", priority);
+
+  try {
+    const data = await api("/api/admin/tickets?" + params.toString());
+    state.tickets = Array.isArray(data.items) ? data.items : [];
+    state.ticketTotalPages = Number(data.pagination?.total_pages || 0);
+    renderTicketRows();
+
+    if (state.selectedTicket) {
+      const stillVisible = state.tickets.some(t => t.id === state.selectedTicket.id);
+      if (!stillVisible && !q && !status && !priority) {
+        state.selectedTicket = null;
+        showTicketDetailEmpty();
+      }
+    }
+  } catch (error) {
+    $("ticketLoading").hidden = true;
+    showNotice("appNotice", error.message, "error");
+    if (error.status === 401) {
+      state.user = null;
+      showLogin("Your session has expired. Please sign in again.");
+    }
+  } finally {
+    state.ticketLoading = false;
+    $("ticketPrevBtn").disabled = state.ticketPage <= 1;
+    $("ticketNextBtn").disabled = state.ticketPage >= state.ticketTotalPages;
+  }
+}
+
+function showTicketDetailEmpty() {
+  $("ticketDetailEmpty").hidden = false;
+  $("ticketDetailContent").hidden = true;
+}
+
+function renderTicketConversation(messages) {
+  $("ticketConversation").innerHTML = (messages || []).map(message => `
+    <article class="message-card ${message.is_internal ? "internal" : ""}">
+      <div class="message-head">
+        <span>${escapeHTML(message.sender_name || message.sender_role || "Team member")}</span>
+        <span>${escapeHTML(message.created_at || "")}</span>
+      </div>
+      ${message.is_internal ? '<div class="internal-label">PRIVATE INTERNAL NOTE</div>' : ""}
+      <div class="message-body">${escapeHTML(message.message)}</div>
+    </article>
+  `).join("") || '<div class="support-empty">No messages yet.</div>';
+}
+
+function populateTicketControls(ticket) {
+  $("ticketDetailStatus").value = ticket.status;
+  $("ticketDetailPriority").value = ticket.priority;
+  $("ticketDetailStatus").disabled = false;
+  $("ticketDetailPriority").disabled = false;
+
+  const assignee = $("ticketAssignee");
+  assignee.innerHTML = '<option value="">Unassigned</option>' +
+    state.team.map(user => `<option value="${escapeHTML(user.id)}">${
+      escapeHTML(user.display_name || user.email)
+    } · ${escapeHTML(user.role)}</option>`).join("");
+  assignee.value = ticket.assigned_user_id || "";
+  assignee.hidden = !canManageTickets();
+  $("ticketDetailStatus").disabled = ticket.status === "closed";
+  $("ticketDetailPriority").disabled = ticket.status === "closed";
+  $("ticketReplyMessage").disabled = ticket.status === "closed";
+  $("ticketInternalNote").disabled = ticket.status === "closed";
+  $("ticketSendBtn").disabled = ticket.status === "closed";
+  if (ticket.status === "closed") {
+    $("ticketReplyMessage").placeholder = "Closed tickets cannot receive messages.";
+  } else {
+    $("ticketReplyMessage").placeholder = "Write a clear, helpful response…";
+  }
+}
+
+async function openTicket(ticketId) {
+  if (!ticketId || state.ticketDetailLoading) return;
+  state.ticketDetailLoading = true;
+  $("ticketDetailEmpty").hidden = false;
+  $("ticketDetailEmpty").textContent = "Loading ticket conversation…";
+  $("ticketDetailContent").hidden = true;
+
+  try {
+    const data = await api("/api/admin/tickets?id=" + encodeURIComponent(ticketId));
+    if (!data.ticket) throw new Error("Ticket details were not returned.");
+    state.selectedTicket = data.ticket;
+    $("ticketSubject").textContent = data.ticket.subject || "Support ticket";
+    $("ticketCustomer").textContent =
+      `${data.ticket.contact_name || "Customer"} · ${data.ticket.email || ""}`;
+    $("ticketProject").textContent =
+      [data.ticket.company_name, data.ticket.project_name ? "Project: " + data.ticket.project_name : ""]
+        .filter(Boolean).join(" · ");
+    populateTicketControls(data.ticket);
+    renderTicketConversation(data.messages);
+    $("ticketDetailEmpty").hidden = true;
+    $("ticketDetailContent").hidden = false;
+  } catch (error) {
+    $("ticketDetailEmpty").hidden = false;
+    $("ticketDetailEmpty").textContent = error.message;
+    if (error.status === 401) {
+      state.user = null;
+      showLogin("Your session has expired. Please sign in again.");
+    }
+  } finally {
+    state.ticketDetailLoading = false;
+  }
+}
+
+async function updateSelectedTicket(patch, control) {
+  const ticket = state.selectedTicket;
+  if (!ticket || !patch || !Object.keys(patch).length) return;
+  if (Object.prototype.hasOwnProperty.call(patch, "assigned_user_id") && !canManageTickets()) return;
+
+  control.disabled = true;
+  try {
+    const data = await api("/api/admin/tickets?id=" + encodeURIComponent(ticket.id), {
+      method: "PATCH",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify(patch)
+    });
+    if (!data.success || !data.ticket) throw new Error("Ticket update was not confirmed.");
+    state.selectedTicket = data.ticket;
+    populateTicketControls(data.ticket);
+    showNotice("appNotice", "Support ticket updated.", "success");
+    await loadTickets();
+  } catch (error) {
+    showNotice("appNotice", error.message, "error");
+    await openTicket(ticket.id);
+  } finally {
+      // Closed tickets must keep status and priority controls disabled.
+      if (
+        control === $("ticketDetailStatus") ||
+        control === $("ticketDetailPriority")
+      ) {
+        control.disabled = state.selectedTicket?.status === "closed";
+      } else {
+        control.disabled = false;
+      }
+    }
+}
+
+$("ticketReplyForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const ticket = state.selectedTicket;
+  const message = $("ticketReplyMessage").value.trim();
+  const wasInternal = $("ticketInternalNote").checked;
+  if (!ticket || !message) return;
+  if (ticket.status === "closed") {
+    showNotice("appNotice", "Closed tickets cannot receive messages.", "error");
+    return;
+  }
+
+  const button = $("ticketSendBtn");
+  button.disabled = true;
+  try {
+    await api("/api/admin/tickets?id=" + encodeURIComponent(ticket.id), {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({
+        message,
+        is_internal: wasInternal
+      })
+    });
+    $("ticketReplyMessage").value = "";
+    $("ticketInternalNote").checked = false;
+    showNotice("appNotice",
+      wasInternal ? "Internal note saved." : "Message sent.",
+      "success");
+    await openTicket(ticket.id);
+    await loadTickets();
+  } catch (error) {
+    showNotice("appNotice", error.message, "error");
+  } finally {
+    button.disabled = false;
+  }
+});
+
+$("ticketDetailStatus").addEventListener("change", event => {
+  updateSelectedTicket({status:event.target.value}, event.target);
+});
+$("ticketDetailPriority").addEventListener("change", event => {
+  updateSelectedTicket({priority:event.target.value}, event.target);
+});
+$("ticketAssignee").addEventListener("change", event => {
+  updateSelectedTicket({assigned_user_id:event.target.value || null}, event.target);
+});
+
+$("ticketRows").addEventListener("click", event => {
+  const button = event.target.closest("[data-ticket-open]");
+  if (button) openTicket(button.dataset.ticketOpen);
+});
+
+$("ticketSearchBtn").addEventListener("click", () => {
+  state.ticketPage = 1;
+  loadTickets();
+});
+$("ticketSearch").addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    state.ticketPage = 1;
+    loadTickets();
+  }
+});
+$("ticketStatusFilter").addEventListener("change", () => {
+  state.ticketPage = 1;
+  loadTickets();
+});
+$("ticketPriorityFilter").addEventListener("change", () => {
+  state.ticketPage = 1;
+  loadTickets();
+});
+$("ticketPrevBtn").addEventListener("click", () => {
+  if (state.ticketPage > 1) {
+    state.ticketPage--;
+    loadTickets();
+  }
+});
+$("ticketNextBtn").addEventListener("click", () => {
+  if (state.ticketPage < state.ticketTotalPages) {
+    state.ticketPage++;
+    loadTickets();
+  }
+});
+$("supportRefreshBtn").addEventListener("click", () => {
+  loadTickets();
+  if (state.selectedTicket) openTicket(state.selectedTicket.id);
+});
+document.querySelectorAll("[data-workspace]").forEach(button => {
+  button.addEventListener("click", () => setWorkspace(button.dataset.workspace));
+});
+
 async function enterWorkspace(user) {
   state.user = user;
   showDashboard();
+  state.workspace = "leads";
+  setWorkspace("leads");
+
+  // Team directory is an enhancement for manager assignment, not a dependency
+  // for opening the CRM or support desk.
   try {
     await loadTeam();
-    await loadLeads();
-  } catch (error) {
-    showNotice("appNotice", error.message, "error");
+  } catch {
+    state.team = [];
+    showNotice("appNotice", "Team directory is temporarily unavailable. Existing CRM and support access remains available.", "error");
   }
+
+  await loadLeads();
+  await loadTickets();
 }
 
 $("loginForm").addEventListener("submit", async event => {
@@ -437,11 +907,18 @@ $("logoutBtn").addEventListener("click", async () => {
   state.user = null;
   state.items = [];
   state.team = [];
+  state.tickets = [];
+  state.selectedTicket = null;
+  state.ticketPage = 1;
+  showTicketDetailEmpty();
   showLogin("You have signed out.");
   $("logoutBtn").disabled = false;
 });
 
-$("refreshBtn").addEventListener("click", loadLeads);
+$("refreshBtn").addEventListener("click", () => {
+  if (state.workspace === "support") loadTickets();
+  else loadLeads();
+});
 $("searchBtn").addEventListener("click", () => {
   state.page = 1;
   loadLeads();
