@@ -1,3 +1,4 @@
+const MAX_BODY_BYTES = 16 * 1024;
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -13,42 +14,185 @@ const json = (data, status = 200) =>
     }
   });
 
+const error = (message, status) =>
+  json({ success: false, error: message }, status);
+
+async function readLimitedBody(request) {
+  const declaredLength = request.headers.get("content-length");
+
+  if (declaredLength !== null) {
+    if (!/^\d+$/.test(declaredLength)) {
+      return { error: 400 };
+    }
+    if (Number(declaredLength) > MAX_BODY_BYTES) {
+      return { error: 413 };
+    }
+  }
+
+  if (!request.body) return { error: 400 };
+
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      total += value.byteLength;
+      if (total > MAX_BODY_BYTES) {
+        try { await reader.cancel(); } catch {}
+        return { error: 413 };
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return { error: 400 };
+  }
+
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  try {
+    return {
+      text: new TextDecoder("utf-8", { fatal: true }).decode(bytes)
+    };
+  } catch {
+    return { error: 400 };
+  }
+}
+
 export async function onRequestPost({ request, env }) {
-  if (!env.DB) {
-    return json({
-      success: false,
-      error: "Database is not configured yet."
-    }, 503);
+  const contentType = request.headers.get("content-type") || "";
+  if (!/^application\/json(?:\s*;|$)/i.test(contentType)) {
+    return error("Content-Type must be application/json.", 415);
+  }
+
+  const origin = request.headers.get("origin");
+  if (origin) {
+    try {
+      if (new URL(origin).origin !== new URL(request.url).origin) {
+        return error("Cross-origin request rejected.", 403);
+      }
+    } catch {
+      return error("Invalid request origin.", 403);
+    }
+  }
+
+  if ((request.headers.get("sec-fetch-site") || "").toLowerCase() === "cross-site") {
+    return error("Cross-site request rejected.", 403);
+  }
+
+  const body = await readLimitedBody(request);
+  if (body.error) {
+    return error(
+      body.error === 413 ? "Request body is too large." : "Invalid request body.",
+      body.error
+    );
   }
 
   let data;
   try {
-    data = await request.json();
+    data = JSON.parse(body.text);
   } catch {
-    return json({ success: false, error: "Invalid request." }, 400);
+    return error("Invalid JSON request.", 400);
   }
 
-  // Honeypot: silently reject automated spam.
-  if (String(data.website || "").trim()) {
+  if (
+    data === null ||
+    typeof data !== "object" ||
+    Array.isArray(data) ||
+    Object.getPrototypeOf(data) !== Object.prototype
+  ) {
+    return error("Invalid request data.", 400);
+  }
+
+  // All submitted fields must have the expected primitive types.
+  for (const key of ["name", "email", "service", "message", "website"]) {
+    if (data[key] !== undefined && typeof data[key] !== "string") {
+      return error("Please check the submitted information.", 400);
+    }
+  }
+
+  // Honeypot: silently accept without storing automated submissions.
+  if ((data.website || "").trim()) {
     return json({ success: true });
   }
 
-  const name = String(data.name || "").trim();
-  const email = String(data.email || "").trim().toLowerCase();
-  const service = String(data.service || "").trim();
-  const message = String(data.message || "").trim();
+  const name = (data.name || "").trim();
+  const email = (data.email || "").trim().toLowerCase();
+  const service = (data.service || "").trim();
+  const message = (data.message || "").trim();
 
   if (
     name.length < 2 || name.length > 120 ||
-    email.length > 254 ||
+    email.length < 3 || email.length > 254 ||
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
     service.length < 2 || service.length > 120 ||
     message.length < 10 || message.length > 10000
   ) {
-    return json({
-      success: false,
-      error: "Please check the submitted information."
-    }, 400);
+    return error("Please check the submitted information.", 400);
+  }
+
+  if (!env?.DB) {
+    return error("Database is not configured yet.", 503);
+  }
+
+
+  // D1-backed atomic fixed-window rate limiter.
+  // The raw client IP is never stored; only its SHA-256 fingerprint is used.
+  const clientIp = request.headers.get("cf-connecting-ip");
+
+  if (!clientIp) {
+    return error("Request protection is temporarily unavailable.", 503);
+  }
+
+  try {
+    const digest = await crypto.subtle.digest(
+      "SHA-256",
+      new TextEncoder().encode("digisone-contact:" + clientIp)
+    );
+
+    const fingerprint = Array.from(new Uint8Array(digest))
+      .map(byte => byte.toString(16).padStart(2, "0"))
+      .join("");
+
+    const windowStart = Math.floor(Date.now() / 60000) * 60;
+
+    const rateRow = await env.DB.prepare(`
+      INSERT INTO api_rate_limits (key_hash, window_start, request_count)
+      VALUES (?, ?, 1)
+      ON CONFLICT(key_hash, window_start)
+      DO UPDATE SET request_count = request_count + 1
+      RETURNING request_count
+    `).bind(fingerprint, windowStart).first();
+
+    if (!rateRow || typeof rateRow.request_count !== "number") {
+      return error("Request protection is temporarily unavailable.", 503);
+    }
+
+    if (rateRow.request_count > 5) {
+      const response = json({
+        success: false,
+        error: "Too many enquiries. Please wait before trying again."
+      }, 429);
+
+      const headers = new Headers(response.headers);
+      headers.set("Retry-After", String(60 - (Math.floor(Date.now() / 1000) % 60)));
+
+      return new Response(response.body, {
+        status: 429,
+        headers
+      });
+    }
+  } catch {
+    // Fail closed if the rate-limit counter cannot be updated.
+    return error("Request protection is temporarily unavailable.", 503);
   }
 
   const id = crypto.randomUUID();
@@ -65,11 +209,7 @@ export async function onRequestPost({ request, env }) {
       message: "Your enquiry has been received.",
       reference: id
     }, 201);
-
   } catch {
-    return json({
-      success: false,
-      error: "Unable to save your enquiry. Please try again."
-    }, 500);
+    return error("Unable to save your enquiry. Please try again.", 500);
   }
 }

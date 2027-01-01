@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f9fc">
+<meta name="robots" content="noindex,nofollow">
+<title>Customer Portal | DigiSone</title>
+<style>
+:root{color-scheme:light;--ink:#17243a;--muted:#68778d;--line:#e5eaf1;--paper:#fff;--wash:#f5f7fb;--blue:#2457d6;--teal:#0e9488;--shadow:0 12px 34px rgba(25,48,84,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.top{height:70px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100vw - 1240px)/2));position:sticky;top:0;z-index:5}
+.brand{font-size:21px;font-weight:850;letter-spacing:-.8px}.brand span{color:var(--blue)}.topright{display:flex;gap:12px;align-items:center}
+.wrap{max-width:1240px;margin:34px auto;padding:0 22px 60px}.eyebrow{font-size:11px;font-weight:800;letter-spacing:1.5px;color:var(--blue);text-transform:uppercase}
+h1{font-size:clamp(27px,4vw,38px);letter-spacing:-1.4px;line-height:1.15;margin:8px 0}h2{font-size:19px;letter-spacing:-.35px;margin:0 0 15px}p{margin:5px 0;color:var(--muted)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:17px;padding:21px;box-shadow:var(--shadow)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin:25px 0}
+.metric{font-size:29px;font-weight:800;letter-spacing:-1px;margin-top:7px}.metric-label{font-size:13px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(290px,.8fr);gap:17px;margin-top:17px}
+.section{margin-bottom:17px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.list{display:grid;gap:10px}.item{padding:13px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0;padding-bottom:0}
+.item-title{font-weight:700}.item-meta{font-size:12px;color:var(--muted);margin-top:3px}
+.pill{display:inline-block;border-radius:99px;padding:3px 9px;background:#edf3ff;color:#2457d6;font-size:11px;font-weight:750}
+.pill.green{background:#e8f7f2;color:#087b65}.pill.amber{background:#fff4df;color:#98600a}.pill.gray{background:#eef1f5;color:#657286}
+.btn{border:0;border-radius:10px;background:var(--blue);color:#fff;padding:10px 15px;font-weight:700}.btn:hover{filter:brightness(.95)}.btn.secondary{background:#edf2ff;color:#244fc0}.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn:disabled{opacity:.55;cursor:not-allowed}
+.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:12px;font-weight:750;color:#40516a}
+input,select,textarea{width:100%;border:1px solid #dce3ed;border-radius:10px;padding:11px 12px;background:#fff;color:var(--ink);outline:none}
+input:focus,select:focus,textarea:focus{border-color:#7797ed;box-shadow:0 0 0 3px #2457d615}textarea{min-height:105px;resize:vertical}
+.login-shell{max-width:440px;margin:8vh auto}.login-shell .card{padding:30px}.notice{padding:12px 14px;border-radius:10px;background:#edf4ff;color:#31528a;font-size:13px;margin:12px 0}
+.error{background:#fff0f0;color:#a52d35}.success{background:#e9f8f1;color:#087b65}
+.muted{color:var(--muted)}.empty{padding:18px 0;color:var(--muted);font-size:13px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.hidden{display:none!important}.small{font-size:12px}.divider{height:1px;background:var(--line);margin:17px 0}
+#toast{position:fixed;right:20px;bottom:20px;max-width:340px;padding:13px 17px;background:#17243a;color:#fff;border-radius:12px;box-shadow:var(--shadow);z-index:10}
+footer{text-align:center;color:#8290a3;font-size:12px;padding:28px 10px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.layout{grid-template-columns:1fr}}
+@media(max-width:520px){.top{height:62px;padding:0 16px}.wrap{padding:0 14px 40px;margin:24px auto}.grid{gap:9px}.card{padding:16px;border-radius:14px}.metric{font-size:25px}.topright .email{display:none}.login-shell{margin:5vh 14px}}
+@media(prefers-reduced-motion:no-preference){.card{transition:box-shadow .2s,transform .2s}.card:hover{box-shadow:0 16px 38px rgba(25,48,84,.09)}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">Digi<span>Sone</span></div>
+  <div class="topright">
+    <span id="userEmail" class="email small muted"></span>
+    <button id="logoutBtn" class="btn ghost hidden" type="button">Sign out</button>
+  </div>
+</header>
+
+<main class="wrap">
+<section id="loginView" class="login-shell">
+  <div class="eyebrow">Customer workspace</div>
+  <h1>Welcome back.</h1>
+  <p>Sign in to manage your projects and support requests.</p>
+  <div class="card" style="margin-top:22px">
+    <form id="loginForm">
+      <div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" required maxlength="254"></div>
+      <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required maxlength="256"></div>
+      <button class="btn" id="loginSubmit" type="submit" style="width:100%;margin-top:8px">Sign in securely</button>
+    </form>
+    <div id="loginMessage" class="notice hidden" role="status"></div>
+    <div class="divider"></div>
+    <p class="small">Need access? Contact DigiSone through your agreed business contact channel.</p>
+  </div>
+</section>
+
+<section id="appView" class="hidden">
+  <div class="eyebrow">Your workspace</div>
+  <h1 id="welcomeTitle">Your projects, in one place.</h1>
+  <p id="welcomeText">Project progress, billing and support at a glance.</p>
+
+  <div class="grid">
+    <div class="card"><div class="metric-label">Projects</div><div class="metric" id="projectCount">—</div><div class="small muted">Your projects</div></div>
+    <div class="card"><div class="metric-label">Open tickets</div><div class="metric" id="ticketCount">—</div><div class="small muted">Support requests</div></div>
+    <div class="card"><div class="metric-label">Invoices</div><div class="metric" id="invoiceCount">—</div><div class="small muted">Non-draft invoices</div></div>
+    <div class="card"><div class="metric-label">Notifications</div><div class="metric" id="notificationCount">—</div><div class="small muted">Unread updates</div></div>
+  </div>
+
+  <div class="layout">
+    <div>
+      <section class="card section">
+        <div class="section-head"><h2>Your projects</h2><span class="pill">Private</span></div>
+        <div id="projectsList" class="list"><div class="empty">Loading projects…</div></div>
+      </section>
+      <section class="card section">
+        <div class="section-head"><h2>Support tickets</h2><button class="btn" id="newTicketBtn" type="button">New ticket</button></div>
+        <div id="ticketsList" class="list"><div class="empty">Loading tickets…</div></div>
+      </section>
+      <section class="card section">
+        <h2>Invoices</h2>
+        <div id="invoicesList" class="list"><div class="empty">Loading invoices…</div></div>
+        <p class="small">Draft invoices are not displayed in the customer portal.</p>
+      </section>
+    </div>
+    <aside>
+      <section class="card section">
+        <h2>Notifications</h2>
+        <div id="notificationsList" class="list"><div class="empty">Loading notifications…</div></div>
+      </section>
+      <section class="card section">
+        <h2>Customer details</h2>
+        <div id="customerDetails" class="small muted">Loading account details…</div>
+      </section>
+      <section class="card section">
+        <h2>Support</h2>
+        <p class="small">Create a ticket from this workspace to keep your support conversation linked to your account.</p>
+        <div class="actions"><button class="btn secondary" id="newTicketBtn2" type="button">Create support ticket</button></div>
+      </section>
+    </aside>
+  </div>
+</section>
+
+<section id="ticketPanel" class="card hidden" style="max-width:720px;margin:20px auto">
+  <div class="section-head"><h2 id="ticketPanelTitle">Create support ticket</h2><button class="btn ghost" id="closeTicketPanel" type="button">Close</button></div>
+  <form id="ticketForm">
+    <input type="hidden" id="ticketAction" value="create_ticket">
+    <input type="hidden" id="replyTicketId">
+    <div id="newTicketFields">
+      <div class="field"><label for="ticketSubject">Subject</label><input id="ticketSubject" required minlength="4" maxlength="180"></div>
+      <div class="field"><label for="ticketCategory">Category</label><select id="ticketCategory"><option value="general">General</option><option value="project">Project</option><option value="billing">Billing</option><option value="technical">Technical</option><option value="other">Other</option></select></div>
+      <div class="field"><label for="ticketPriority">Priority</label><select id="ticketPriority"><option value="normal">Normal</option><option value="low">Low</option><option value="high">High</option><option value="urgent">Urgent</option></select></div>
+      <div class="field"><label for="ticketProject">Related project (optional)</label><select id="ticketProject"><option value="">No specific project</option></select></div>
+    </div>
+    <div class="field"><label for="ticketMessage">Message</label><textarea id="ticketMessage" required minlength="10" maxlength="10000" placeholder="Describe how we can help…"></textarea></div>
+    <div class="actions"><button class="btn" id="ticketSubmit" type="submit">Submit ticket</button></div>
+    <div id="ticketMessageStatus" class="notice hidden" role="status"></div>
+  </form>
+</section>
+</main>
+<footer>DigiSone Customer Workspace · Secure account access</footer>
+<div id="toast" class="hidden" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+let portalData = null;
+let toastTimer;
+
+function showToast(message){
+  const el=$("toast");el.textContent=message;el.classList.remove("hidden");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.add("hidden"),3500);
+}
+function safe(value){
+  return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function arr(value){return Array.isArray(value)?value:[]}
+function statusClass(value){
+  const s=String(value||"").toLowerCase();
+  if(["active","open","paid","completed","resolved"].includes(s))return "green";
+  if(["overdue","urgent","blocked"].includes(s))return "amber";
+  return "gray";
+}
+function pretty(value){return String(value||"—").replace(/[_-]/g," ").replace(/\b\w/g,c=>c.toUpperCase())}
+function date(value){
+  if(!value)return "—";
+  const d=new Date(value);return Number.isNaN(d.getTime())?String(value):d.toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"});
+}
+function money(item){
+  const n=item.total_minor??item.amount_minor??item.total_amount_minor;
+  if(n===undefined||n===null)return "Amount not available";
+  const currency=item.currency||"INR";
+  try{return new Intl.NumberFormat(undefined,{style:"currency",currency}).format(Number(n)/100)}
+  catch{return `${currency} ${(Number(n)/100).toFixed(2)}`}
+}
+async function api(url,options={}){
+  const response=await fetch(url,{credentials:"same-origin",cache:"no-store",...options,
+    headers:{...(options.body?{"Content-Type":"application/json"}:{}),...(options.headers||{})}});
+  let data={};try{data=await response.json()}catch{}
+  if(!response.ok){
+    const error=new Error(data.error||data.message||`Request failed (${response.status})`);
+    error.status=response.status;
+    if(response.status===401 && url!=="/api/auth"){
+      portalData=null;
+      showLogin("Your session has expired. Please sign in again.",true);
+    }
+    throw error;
+  }
+  return data;
+}
+function showLogin(message="",isError=false){
+  $("loginView").classList.remove("hidden");$("appView").classList.add("hidden");
+  $("logoutBtn").classList.add("hidden");$("userEmail").textContent="";
+  const box=$("loginMessage");box.textContent=message;box.classList.toggle("hidden",!message);
+  box.classList.toggle("error",isError);
+}
+function showApp(user){
+  $("loginView").classList.add("hidden");$("appView").classList.remove("hidden");
+  $("logoutBtn").classList.remove("hidden");
+  $("userEmail").textContent=user?.email||"";
+  const name=user?.display_name||user?.name||"";
+  $("welcomeTitle").textContent=name?`Welcome, ${name}.`:"Your projects, in one place.";
+}
+function renderList(id,items,renderer,empty){
+  const el=$(id);el.innerHTML=items.length?items.map(renderer).join(""):`<div class="empty">${safe(empty)}</div>`;
+}
+function render(data){
+  portalData=data;
+  const projects=arr(data.projects);
+  const tickets=arr(data.tickets);
+  const invoices=arr(data.invoices);
+  const notifications=arr(data.notifications);
+  const messages=arr(data.messages);
+  const unread=notifications.filter(n=>!n.read_at);
+  $("projectCount").textContent=projects.length;
+  $("ticketCount").textContent=tickets.filter(t=>!["closed","resolved"].includes(String(t.status||"").toLowerCase())).length;
+  $("invoiceCount").textContent=invoices.length;
+  $("notificationCount").textContent=unread.length;
+
+  renderList("projectsList",projects,p=>`<div class="item"><div class="section-head"><div class="item-title">${safe(p.name||p.title||"Project")}</div><span class="pill ${statusClass(p.status)}">${safe(pretty(p.status))}</span></div><div class="item-meta">${safe(p.project_code||p.reference||"")} ${p.updated_at?"· Updated "+safe(date(p.updated_at)):""}</div></div>`,"No projects are currently linked to your account.");
+
+  renderList("ticketsList",tickets,t=>{
+    const related=messages.filter(m=>m.ticket_id===t.id);
+    return `<div class="item"><div class="section-head"><div class="item-title">${safe(t.subject||"Support request")}</div><span class="pill ${statusClass(t.status)}">${safe(pretty(t.status))}</span></div><div class="item-meta">${safe(t.ticket_number||t.id||"")} · ${safe(date(t.updated_at||t.created_at))} · ${related.length} visible message(s)</div><div class="actions">${String(t.status||"").toLowerCase()!=="closed"?`<button class="btn secondary reply-btn" data-ticket="${safe(t.id)}" type="button">Reply</button>`:""}</div></div>`;
+  },"No support tickets yet. Create one if you need assistance.");
+
+  renderList("invoicesList",invoices,i=>`<div class="item"><div class="section-head"><div class="item-title">${safe(i.invoice_number||i.number||"Invoice")}</div><span class="pill ${statusClass(i.status)}">${safe(pretty(i.status))}</span></div><div class="item-meta">${safe(date(i.issued_at||i.created_at||i.due_at))} · ${safe(money(i))}</div></div>`,"No issued invoices are available.");
+
+  renderList("notificationsList",notifications,n=>`<div class="item"><div class="item-title">${safe(n.title||n.subject||"Account update")}</div><div class="item-meta">${safe(n.message||n.body||"")} · ${safe(date(n.created_at))}</div>${!n.read_at?`<div class="actions"><button class="btn secondary read-btn" data-notice="${safe(n.id)}" type="button">Mark as read</button></div>`:`<span class="pill gray">Read</span>`}</div>`,"You're all caught up.");
+
+  const c=data.customer||{};
+  $("customerDetails").innerHTML=[
+    c.company_name?`<div><strong>Company</strong><br>${safe(c.company_name)}</div>`:"",
+    c.contact_name?`<div style="margin-top:9px"><strong>Contact</strong><br>${safe(c.contact_name)}</div>`:"",
+    c.email?`<div style="margin-top:9px"><strong>Email</strong><br>${safe(c.email)}</div>`:"",
+    c.status?`<div style="margin-top:9px"><strong>Account status</strong><br>${safe(pretty(c.status))}</div>`:""
+  ].filter(Boolean).join("")||"Account details are not available.";
+
+  $("ticketProject").innerHTML='<option value="">No specific project</option>'+projects.map(p=>`<option value="${safe(p.id)}">${safe(p.name||p.title||p.id)}</option>`).join("");
+}
+async function loadPortal(){
+  const data=await api("/api/portal");
+  const payload=data.data&&typeof data.data==="object"?data.data:data;
+  render(payload);
+}
+async function refresh(){
+  try{await loadPortal()}
+  catch(e){if(e.status===401){showLogin("Your session has expired. Please sign in again.",true)}else showToast(e.message)}
+}
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();const button=$("loginSubmit");button.disabled=true;button.textContent="Signing in…";
+  try{
+    const result=await api("/api/auth",{method:"POST",body:JSON.stringify({action:"login",email:$("email").value.trim(),password:$("password").value})});
+    const user=result.user||result.data?.user;
+    if(!user || user.role!=="customer"){
+      throw new Error("This workspace is available to authenticated customer accounts only.");
+    }
+    await loadPortal();
+    showApp(user);
+  }catch(err){showLogin(err.message,true)}
+  finally{button.disabled=false;button.textContent="Sign in securely"}
+});
+$("logoutBtn").addEventListener("click",async()=>{
+  const button=$("logoutBtn");
+  button.disabled=true;
+  try{
+    await api("/api/auth",{method:"POST",body:JSON.stringify({action:"logout"})});
+    portalData=null;
+    showLogin("You have signed out.");
+  }catch(err){
+    showToast("Sign out could not be confirmed: "+err.message);
+  }finally{
+    button.disabled=false;
+  }
+});
+function openTicketForm(mode,ticketId){
+  $("ticketForm").reset();$("ticketMessageStatus").classList.add("hidden");
+  const reply=mode==="reply";
+  $("ticketAction").value=reply?"reply_ticket":"create_ticket";
+  $("replyTicketId").value=ticketId||"";
+  $("ticketPanelTitle").textContent=reply?"Reply to support ticket":"Create support ticket";
+  $("newTicketFields").classList.toggle("hidden",reply);
+  $("ticketSubmit").textContent=reply?"Send reply":"Submit ticket";
+  $("ticketPanel").classList.remove("hidden");
+  $("ticketPanel").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+}
+$("newTicketBtn").addEventListener("click",()=>openTicketForm("new"));
+$("newTicketBtn2").addEventListener("click",()=>openTicketForm("new"));
+$("closeTicketPanel").addEventListener("click",()=>$("ticketPanel").classList.add("hidden"));
+$("ticketsList").addEventListener("click",e=>{
+  const b=e.target.closest(".reply-btn");if(b)openTicketForm("reply",b.dataset.ticket);
+});
+$("notificationsList").addEventListener("click",async e=>{
+  const b=e.target.closest(".read-btn");if(!b)return;
+  b.disabled=true;
+  try{await api("/api/portal",{method:"POST",body:JSON.stringify({action:"mark_notification_read",notification_id:b.dataset.notice})});await refresh()}
+  catch(err){showToast(err.message);b.disabled=false}
+});
+$("ticketForm").addEventListener("submit",async e=>{
+  e.preventDefault();const button=$("ticketSubmit");button.disabled=true;
+  const action=$("ticketAction").value;
+  const body=action==="reply_ticket"
+    ?{action,ticket_id:$("replyTicketId").value,message:$("ticketMessage").value.trim()}
+    :{action,subject:$("ticketSubject").value.trim(),category:$("ticketCategory").value,priority:$("ticketPriority").value,project_id:$("ticketProject").value||null,message:$("ticketMessage").value.trim()};
+  try{
+    await api("/api/portal",{method:"POST",body:JSON.stringify(body)});
+    $("ticketPanel").classList.add("hidden");showToast(action==="reply_ticket"?"Reply sent.":"Support ticket created.");await refresh();
+  }catch(err){const box=$("ticketMessageStatus");box.textContent=err.message;box.classList.remove("hidden");box.classList.add("error")}
+  finally{button.disabled=false}
+});
+(async()=>{
+  try{
+    const result=await api("/api/auth");
+    const user=result.user||result.data?.user;
+    if(!user || user.role!=="customer"){
+      showLogin("This workspace is available to authenticated customer accounts only.",true);
+      return;
+    }
+    await loadPortal();
+    showApp(user);
+  }catch(e){showLogin(e.status===401?"Sign in to access your customer workspace.":e.message,e.status!==401)}
+})();
+</script>
+</body>
+</html>
