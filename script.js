@@ -23,6 +23,18 @@ function toggleMenu() {
 
 // DigiSone contact form: submit enquiries to the server.
 document.addEventListener('DOMContentLoaded', () => {
+    // DigiSone referral attribution: session-only, first valid code wins.
+    try {
+        const incomingReferral = new URLSearchParams(window.location.search).get('ref');
+        if (incomingReferral && /^[A-Za-z0-9_-]{3,64}$/.test(incomingReferral)) {
+            if (!sessionStorage.getItem('digisone_referral_code')) {
+                sessionStorage.setItem('digisone_referral_code', incomingReferral.toUpperCase());
+            }
+        }
+    } catch (_) {
+        // Storage may be unavailable; enquiry submission remains available.
+    }
+
     const form = document.getElementById('contactForm');
     const status = document.getElementById('contactFormStatus');
 
@@ -49,7 +61,14 @@ document.addEventListener('DOMContentLoaded', () => {
             email: String(formData.get('email') || '').trim(),
             service: String(formData.get('service') || '').trim(),
             message: String(formData.get('message') || '').trim(),
-            website: String(formData.get('website') || '').trim()
+            website: String(formData.get('website') || '').trim(),
+            referral_code: (() => {
+                try {
+                    return sessionStorage.getItem('digisone_referral_code') || '';
+                } catch (_) {
+                    return '';
+                }
+            })()
         };
 
         try {
@@ -70,6 +89,9 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             form.reset();
+            try {
+                sessionStorage.removeItem('digisone_referral_code');
+            } catch (_) {}
 
             status.textContent = result.reference
                 ? 'Your enquiry has been received. Reference: ' + result.reference

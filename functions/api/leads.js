@@ -113,7 +113,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   // All submitted fields must have the expected primitive types.
-  for (const key of ["name", "email", "service", "message", "website"]) {
+  for (const key of ["name", "email", "service", "message", "website", "referral_code"]) {
     if (data[key] !== undefined && typeof data[key] !== "string") {
       return error("Please check the submitted information.", 400);
     }
@@ -128,6 +128,7 @@ export async function onRequestPost({ request, env }) {
   const email = (data.email || "").trim().toLowerCase();
   const service = (data.service || "").trim();
   const message = (data.message || "").trim();
+  const submittedReferralCode = (data.referral_code || "").trim();
 
   if (
     name.length < 2 || name.length > 120 ||
@@ -198,16 +199,55 @@ export async function onRequestPost({ request, env }) {
   const id = crypto.randomUUID();
 
   try {
-    await env.DB.prepare(`
+    const leadInsert = env.DB.prepare(`
       INSERT INTO leads
       (id, name, email, service, message)
       VALUES (?, ?, ?, ?, ?)
-    `).bind(id, name, email, service, message).run();
+    `).bind(id, name, email, service, message);
+
+    // Referral codes are resolved server-side. Never accept an affiliate ID
+    // from the browser. Invalid/unknown codes do not block a genuine enquiry.
+    let affiliate = null;
+    const referralCode = /^[A-Za-z0-9_-]{3,64}$/.test(submittedReferralCode)
+      ? submittedReferralCode.toUpperCase()
+      : "";
+
+    if (referralCode) {
+      affiliate = await env.DB.prepare(`
+        SELECT a.id, a.referral_code
+        FROM affiliates a
+        JOIN users u ON u.id = a.user_id
+        WHERE upper(a.referral_code) = ?
+          AND a.status = 'active'
+          AND u.status = 'active'
+          AND u.role = 'affiliate'
+        LIMIT 1
+      `).bind(referralCode).first();
+    }
+
+    if (affiliate) {
+      const referralInsert = env.DB.prepare(`
+        INSERT INTO affiliate_referrals
+          (id, affiliate_id, lead_id, referral_code, source, status)
+        VALUES (?, ?, ?, ?, 'website', 'recorded')
+      `).bind(
+        crypto.randomUUID(),
+        affiliate.id,
+        id,
+        affiliate.referral_code
+      );
+
+      // D1 batch executes the lead and referral inserts atomically.
+      await env.DB.batch([leadInsert, referralInsert]);
+    } else {
+      await leadInsert.run();
+    }
 
     return json({
       success: true,
       message: "Your enquiry has been received.",
-      reference: id
+      reference: id,
+      referral_attributed: Boolean(affiliate)
     }, 201);
   } catch {
     return error("Unable to save your enquiry. Please try again.", 500);

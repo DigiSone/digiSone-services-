@@ -809,7 +809,7 @@ function renderAffiliateWorkspace() {
           <td>
             <select class="field small-field" data-commission-status
               data-aff-id="${escapeHTML(c.id)}" ${finalized ? "disabled" : ""}>
-              ${affiliateStatusOptions(c.status, ["approved","payable","reversed"])}
+              ${affiliateStatusOptions(c.status, ["approved","reversed"])}
             </select>
             <button class="btn" type="button" data-aff-action="commission_status"
               data-aff-id="${escapeHTML(c.id)}" ${finalized ? "disabled" : ""}>
