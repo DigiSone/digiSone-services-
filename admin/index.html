@@ -477,13 +477,34 @@ function escapeHTML(value) {
 }
 
 async function api(url, options = {}) {
+  const { body, headers = {}, ...fetchOptions } = options;
+  const requestHeaders = { ...headers };
+  let requestBody = body;
+
+  const isPlainJsonBody =
+    body !== null &&
+    typeof body === "object" &&
+    (
+      Array.isArray(body) ||
+      Object.getPrototypeOf(body) === Object.prototype ||
+      Object.getPrototypeOf(body) === null
+    );
+
+  if (isPlainJsonBody) {
+    requestBody = JSON.stringify(body);
+    const hasContentType = Object.keys(requestHeaders)
+      .some(key => key.toLowerCase() === "content-type");
+    if (!hasContentType) {
+      requestHeaders["Content-Type"] = "application/json";
+    }
+  }
+
   const response = await fetch(url, {
     credentials: "same-origin",
     cache: "no-store",
-    ...options,
-    headers: {
-      ...(options.headers || {})
-    }
+    ...fetchOptions,
+    body: requestBody,
+    headers: requestHeaders
   });
 
   let data;
