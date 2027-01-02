@@ -224,6 +224,8 @@ tbody tr:hover{background:#fbfcff}
       aria-selected="true">Lead CRM</button>
     <button class="workspace-tab" type="button" data-workspace="support"
       aria-selected="false">Customer Support</button>
+    <button class="workspace-tab" type="button" data-workspace="projects"
+      aria-selected="false">Projects &amp; Tasks</button>
   </nav>
 
   <section id="leadWorkspace">
@@ -367,6 +369,88 @@ tbody tr:hover{background:#fbfcff}
       </section>
     </div>
   </section>
+
+  <section id="projectWorkspace" hidden>
+    <div class="page-heading">
+      <div>
+        <div class="eyebrow">Delivery operations</div>
+        <h1>Projects &amp; Tasks</h1>
+        <p class="subtitle">Track customer delivery, ownership, deadlines and task progress.</p>
+      </div>
+      <button id="projectRefreshBtn" class="btn" type="button">↻ Refresh projects</button>
+    </div>
+
+    <div id="projectNotice" class="notice" role="status" aria-live="polite" hidden></div>
+
+    <section id="projectCreatePanel" class="panel" hidden>
+      <h2>Create project</h2>
+      <form id="projectCreateForm" class="toolbar">
+        <select id="projectCustomer" class="field" required aria-label="Customer">
+          <option value="">Select active customer</option>
+        </select>
+        <input id="projectName" class="field" maxlength="160"
+          placeholder="Project name" required>
+        <select id="projectStatus" class="field" aria-label="Project status">
+          <option value="pending">Pending</option>
+          <option value="active">Active</option>
+          <option value="on_hold">On hold</option>
+          <option value="review">Review</option>
+        </select>
+        <input id="projectStart" class="field" type="date" aria-label="Start date">
+        <input id="projectDue" class="field" type="date" aria-label="Due date">
+        <textarea id="projectDescription" class="field" maxlength="5000"
+          placeholder="Project scope and delivery notes"></textarea>
+        <button class="btn btn-primary" type="submit">Create project</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Customer projects</h2>
+      <div id="projectLoading" class="loading">Loading projects…</div>
+      <div id="projectCards" class="table-wrap" hidden></div>
+      <div id="projectEmpty" class="empty" hidden>No projects are available for this account.</div>
+    </section>
+
+    <section id="taskCreatePanel" class="panel" hidden>
+      <h2>Create task</h2>
+      <form id="taskCreateForm" class="toolbar">
+        <select id="taskProject" class="field" required aria-label="Project">
+          <option value="">Select project</option>
+        </select>
+        <input id="taskTitle" class="field" maxlength="180"
+          placeholder="Task title" required>
+        <select id="taskPriority" class="field" aria-label="Task priority">
+          <option value="normal">Normal priority</option>
+          <option value="low">Low priority</option>
+          <option value="high">High priority</option>
+          <option value="urgent">Urgent</option>
+        </select>
+        <select id="taskAssignee" class="field" aria-label="Assign team member">
+          <option value="">Unassigned</option>
+        </select>
+        <input id="taskDue" class="field" type="date" aria-label="Task due date">
+        <textarea id="taskDescription" class="field" maxlength="5000"
+          placeholder="Task details"></textarea>
+        <button class="btn btn-primary" type="submit">Create task</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Task board</h2>
+      <div id="taskLoading" class="loading">Loading tasks…</div>
+      <div id="taskTableArea" class="table-wrap" hidden>
+        <table>
+          <thead><tr>
+            <th>Task</th><th>Project / Customer</th><th>Priority</th>
+            <th>Assignee</th><th>Due</th><th>Status</th>
+          </tr></thead>
+          <tbody id="projectTaskRows"></tbody>
+        </table>
+      </div>
+      <div id="taskEmpty" class="empty" hidden>No tasks are available.</div>
+    </section>
+  </section>
+
 </main>
 
 <script>
@@ -377,6 +461,7 @@ const $ = (id) => document.getElementById(id);
 const state = {
   user: null, page: 1, limit: 25, totalPages: 0,
   items: [], team: [], loading: false,
+  projects: [], projectTasks: [], projectCustomers: [], projectLoaded: false,
   workspace: "leads", ticketPage: 1, ticketLimit: 25,
   ticketTotalPages: 0, tickets: [], selectedTicket: null,
   ticketLoading: false, ticketDetailLoading: false
@@ -555,15 +640,19 @@ function canManageTickets() {
 }
 
 function setWorkspace(name) {
-  if (name !== "leads" && name !== "support") return;
+  if (!["leads","support","projects"].includes(name)) return;
   state.workspace = name;
   $("leadWorkspace").hidden = name !== "leads";
   $("supportWorkspace").hidden = name !== "support";
+  $("projectWorkspace").hidden = name !== "projects";
   document.querySelectorAll("[data-workspace]").forEach(button => {
     button.setAttribute("aria-selected", String(button.dataset.workspace === name));
   });
-  $("refreshBtn").textContent = name === "leads" ? "↻ Refresh data" : "↻ Refresh tickets";
+  $("refreshBtn").textContent =
+    name === "leads" ? "↻ Refresh data" :
+    name === "support" ? "↻ Refresh tickets" : "↻ Refresh projects";
   if (name === "support" && !state.tickets.length) loadTickets();
+  if (name === "projects" && !state.projectLoaded) loadProjectWorkspace();
 }
 
 function ticketStatusLabel(status) {
@@ -846,6 +935,212 @@ document.querySelectorAll("[data-workspace]").forEach(button => {
   button.addEventListener("click", () => setWorkspace(button.dataset.workspace));
 });
 
+
+function projectNotice(message, error=false) {
+  const el=$("projectNotice");
+  el.textContent=message;
+  el.hidden=false;
+  el.style.borderColor=error?"#d97757":"";
+}
+function clearProjectNotice() {
+  $("projectNotice").hidden=true;
+  $("projectNotice").textContent="";
+}
+function projectStatusLabel(value) {
+  return ({
+    pending:"Pending",active:"Active",on_hold:"On hold",
+    review:"Review",completed:"Completed",cancelled:"Cancelled"
+  })[value]||value;
+}
+function taskStatusLabel(value) {
+  return ({
+    todo:"To do",in_progress:"In progress",blocked:"Blocked",
+    review:"Review",done:"Done"
+  })[value]||value;
+}
+function renderProjectWorkspace() {
+  const manager=isManager();
+  $("projectCreatePanel").hidden=!manager;
+  $("taskCreatePanel").hidden=!manager;
+
+  const customerSelect=$("projectCustomer");
+  customerSelect.innerHTML='<option value="">Select active customer</option>'+
+    state.projectCustomers.map(c=>
+      `<option value="${escapeHTML(c.id)}">${escapeHTML(c.company_name||c.contact_name)} · ${escapeHTML(c.email)}</option>`
+    ).join("");
+
+  const projectSelect=$("taskProject");
+  projectSelect.innerHTML='<option value="">Select project</option>'+
+    state.projects.filter(p=>p.status!=="cancelled").map(p=>
+      `<option value="${escapeHTML(p.id)}">${escapeHTML(p.name)} · ${escapeHTML(p.company_name||p.contact_name)}</option>`
+    ).join("");
+
+  $("taskAssignee").innerHTML='<option value="">Unassigned</option>'+
+    state.team.map(u=>
+      `<option value="${escapeHTML(u.id)}">${escapeHTML(u.display_name)} · ${escapeHTML(u.role)}</option>`
+    ).join("");
+
+  const cards=$("projectCards");
+  cards.innerHTML=state.projects.map(p=>{
+    const count=Number(p.task_count||0),done=Number(p.completed_tasks||0);
+    return `<article class="panel" style="margin:10px 0;padding:16px">
+      <div class="page-heading">
+        <div>
+          <h3>${escapeHTML(p.name)}</h3>
+          <p class="subtitle">${escapeHTML(p.company_name||p.contact_name||"Customer")} · ${escapeHTML(p.email||"")}</p>
+        </div>
+        <span class="priority-pill">${escapeHTML(projectStatusLabel(p.status))}</span>
+      </div>
+      <p>${escapeHTML(p.description||"No project description supplied.")}</p>
+      <p class="ticket-meta">${done} of ${count} tasks completed
+        · Start: ${escapeHTML(p.start_date||"Not set")}
+        · Due: ${escapeHTML(p.due_date||"Not set")}</p>
+      ${manager?`<label class="ticket-meta" for="project-status-${escapeHTML(p.id)}">Project status</label>
+      <select class="field" data-project-status="${escapeHTML(p.id)}" id="project-status-${escapeHTML(p.id)}">
+        ${["pending","active","on_hold","review","completed","cancelled"].map(s=>
+          `<option value="${s}" ${p.status===s?"selected":""}>${escapeHTML(projectStatusLabel(s))}</option>`
+        ).join("")}
+      </select>`:""}
+    </article>`;
+  }).join("");
+  $("projectCards").hidden=!state.projects.length;
+  $("projectEmpty").hidden=!!state.projects.length;
+
+  $("projectTaskRows").innerHTML=state.projectTasks.map(t=>`
+    <tr>
+      <td><strong>${escapeHTML(t.title)}</strong>
+        <div class="ticket-meta">${escapeHTML(t.description||"")}</div></td>
+      <td>${escapeHTML(t.project_name)}<div class="ticket-meta">${escapeHTML(t.company_name||t.contact_name||"")}</div></td>
+      <td><span class="priority-pill">${escapeHTML(t.priority)}</span></td>
+      <td>${escapeHTML(t.assigned_user_name||"Unassigned")}</td>
+      <td>${escapeHTML(t.due_at||"Not set")}</td>
+      <td><select class="field" data-task-status="${escapeHTML(t.id)}"
+        aria-label="Status for ${escapeHTML(t.title)}"
+        ${!manager&&t.assigned_user_id!==state.user.id?"disabled":""}>
+        ${["todo","in_progress","blocked","review","done"].map(s=>
+          `<option value="${s}" ${t.status===s?"selected":""}>${escapeHTML(taskStatusLabel(s))}</option>`
+        ).join("")}
+      </select></td>
+    </tr>`).join("");
+  $("taskTableArea").hidden=!state.projectTasks.length;
+  $("taskEmpty").hidden=!!state.projectTasks.length;
+}
+async function loadProjectWorkspace() {
+  if(!state.user) return;
+  $("projectLoading").hidden=false;
+  $("taskLoading").hidden=false;
+  clearProjectNotice();
+  try {
+    const [projects,tasks]=await Promise.all([
+      api("/api/admin/projects"),
+      api("/api/admin/tasks")
+    ]);
+    state.projects=Array.isArray(projects.items)?projects.items:[];
+    state.projectCustomers=Array.isArray(projects.customers)?projects.customers:[];
+    state.projectTasks=Array.isArray(tasks.items)?tasks.items:[];
+    if(isManager()) {
+      try {
+        if(!state.team.length) await loadTeam();
+      } catch {}
+    }
+    state.projectLoaded=true;
+    renderProjectWorkspace();
+  } catch(error) {
+    projectNotice(error.message||"Projects and tasks could not be loaded.",true);
+  } finally {
+    $("projectLoading").hidden=true;
+    $("taskLoading").hidden=true;
+  }
+}
+$("projectRefreshBtn").addEventListener("click",loadProjectWorkspace);
+
+$("projectCreateForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const button=event.submitter;
+  button.disabled=true;
+  try {
+    const start=$("projectStart").value||null;
+    const due=$("projectDue").value||null;
+    const result=await api("/api/admin/projects",{
+      method:"POST",
+      body:{
+        customer_id:$("projectCustomer").value,
+        name:$("projectName").value.trim(),
+        description:$("projectDescription").value.trim(),
+        status:$("projectStatus").value,
+        start_date:start,due_date:due
+      }
+    });
+    if(!result.success) throw new Error(result.error||"Project creation failed");
+    $("projectCreateForm").reset();
+    projectNotice("Project created successfully.");
+    await loadProjectWorkspace();
+  } catch(error) {
+    projectNotice(error.message||"Project could not be created.",true);
+  } finally { button.disabled=false; }
+});
+
+$("taskCreateForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const button=event.submitter;
+  button.disabled=true;
+  try {
+    const result=await api("/api/admin/tasks",{
+      method:"POST",
+      body:{
+        project_id:$("taskProject").value,
+        title:$("taskTitle").value.trim(),
+        description:$("taskDescription").value.trim(),
+        priority:$("taskPriority").value,
+        assigned_user_id:$("taskAssignee").value||null,
+        due_at:$("taskDue").value||null
+      }
+    });
+    if(!result.success) throw new Error(result.error||"Task creation failed");
+    $("taskCreateForm").reset();
+    projectNotice("Task created successfully.");
+    await loadProjectWorkspace();
+  } catch(error) {
+    projectNotice(error.message||"Task could not be created.",true);
+  } finally { button.disabled=false; }
+});
+
+$("projectCards").addEventListener("change",async event=>{
+  const id=event.target.dataset.projectStatus;
+  if(!id) return;
+  const status=event.target.value;
+  event.target.disabled=true;
+  try {
+    const result=await api("/api/admin/projects",{
+      method:"PATCH",body:{id,status}
+    });
+    if(!result.success) throw new Error(result.error||"Project update failed");
+    projectNotice("Project status updated.");
+    await loadProjectWorkspace();
+  } catch(error) {
+    projectNotice(error.message||"Project update failed.",true);
+    await loadProjectWorkspace();
+  } finally { event.target.disabled=false; }
+});
+
+$("projectTaskRows").addEventListener("change",async event=>{
+  const id=event.target.dataset.taskStatus;
+  if(!id) return;
+  const status=event.target.value;
+  event.target.disabled=true;
+  try {
+    const result=await api("/api/admin/tasks",{
+      method:"PATCH",body:{id,status}
+    });
+    if(!result.success) throw new Error(result.error||"Task update failed");
+    projectNotice("Task status updated.");
+    await loadProjectWorkspace();
+  } catch(error) {
+    projectNotice(error.message||"Task update failed.",true);
+    await loadProjectWorkspace();
+  } finally { event.target.disabled=false; }
+});
+
 async function enterWorkspace(user) {
   state.user = user;
   showDashboard();
@@ -917,6 +1212,7 @@ $("logoutBtn").addEventListener("click", async () => {
 
 $("refreshBtn").addEventListener("click", () => {
   if (state.workspace === "support") loadTickets();
+  else if (state.workspace === "projects") loadProjectWorkspace();
   else loadLeads();
 });
 $("searchBtn").addEventListener("click", () => {
