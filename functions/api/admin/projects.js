@@ -54,9 +54,13 @@ function validText(value,max) {
   return typeof value==="string" && value.trim().length>0 && value.trim().length<=max;
 }
 function validDate(value) {
-  return value===null || value==="" ||
-    (typeof value==="string" && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
-     !Number.isNaN(Date.parse(value+"T00:00:00Z")));
+  if(value===null || value==="") return true;
+  if(typeof value!=="string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year,month,day]=value.split("-").map(Number);
+  const date=new Date(Date.UTC(year,month-1,day));
+  return date.getUTCFullYear()===year &&
+    date.getUTCMonth()===month-1 &&
+    date.getUTCDate()===day;
 }
 async function audit(DB,user,action,id,metadata={}) {
   await DB.prepare(`
@@ -151,7 +155,7 @@ export async function onRequestPatch({request,env}) {
     const id=typeof body.id==="string"?body.id.trim():"";
     if(!id || id.length>128) return json({success:false,error:"Invalid project ID"},400);
 
-    const current=await env.DB.prepare("SELECT id,status FROM projects WHERE id=?").bind(id).first();
+    const current=await env.DB.prepare("SELECT id,status,start_date,due_date FROM projects WHERE id=?").bind(id).first();
     if(!current) return json({success:false,error:"Project not found"},404);
 
     const fields=[], values=[];
@@ -178,8 +182,8 @@ export async function onRequestPatch({request,env}) {
     }
     if(!fields.length) return json({success:false,error:"No changes supplied"},400);
 
-    const start=Object.hasOwn(body,"start_date")?body.start_date:undefined;
-    const due=Object.hasOwn(body,"due_date")?body.due_date:undefined;
+    const start=Object.hasOwn(body,"start_date")?body.start_date:current.start_date;
+    const due=Object.hasOwn(body,"due_date")?body.due_date:current.due_date;
     if(start && due && due<start)
       return json({success:false,error:"Due date cannot be before start date"},400);
 

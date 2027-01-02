@@ -55,9 +55,25 @@ function validText(value,max) {
   return typeof value==="string" && value.trim().length>0 && value.trim().length<=max;
 }
 function validDue(value) {
-  return value===null || value==="" ||
-    (typeof value==="string" && /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?(\.\d{1,3})?Z?)?$/.test(value) &&
-     !Number.isNaN(Date.parse(value)));
+  if(value===null || value==="") return true;
+  if(typeof value!=="string") return false;
+
+  const match=/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?(Z)?)?$/.exec(value);
+  if(!match) return false;
+
+  const year=Number(match[1]),month=Number(match[2]),day=Number(match[3]);
+  const date=new Date(Date.UTC(year,month-1,day));
+  if(date.getUTCFullYear()!==year ||
+     date.getUTCMonth()!==month-1 ||
+     date.getUTCDate()!==day) return false;
+
+  if(match[4]!==undefined) {
+    const hour=Number(match[4]),minute=Number(match[5]);
+    const second=match[6]===undefined?0:Number(match[6]);
+    if(hour>23 || minute>59 || second>59) return false;
+    if(Number.isNaN(Date.parse(value))) return false;
+  }
+  return true;
 }
 async function audit(DB,user,id,action,metadata={}) {
   await DB.prepare(`
