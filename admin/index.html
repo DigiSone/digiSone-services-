@@ -226,6 +226,10 @@ tbody tr:hover{background:#fbfcff}
       aria-selected="false">Customer Support</button>
     <button class="workspace-tab" type="button" data-workspace="projects"
       aria-selected="false">Projects &amp; Tasks</button>
+    <button id="affiliateTab" class="workspace-tab" type="button"
+      data-workspace="affiliates" aria-selected="false" hidden>
+      Affiliate Management
+    </button>
   </nav>
 
   <section id="leadWorkspace">
@@ -451,6 +455,88 @@ tbody tr:hover{background:#fbfcff}
     </section>
   </section>
 
+
+  <section id="affiliateWorkspace" hidden>
+    <div class="page-heading">
+      <div>
+        <div class="eyebrow">Partner revenue operations</div>
+        <h1>Affiliate Management</h1>
+        <p class="subtitle">
+          Review affiliate accounts, commission records and payout requests.
+          All changes are recorded in the audit log.
+        </p>
+      </div>
+      <button id="affiliateRefreshBtn" class="btn" type="button">
+        ↻ Refresh affiliates
+      </button>
+    </div>
+
+    <div id="affiliateNotice" class="notice" role="status"
+      aria-live="polite" hidden></div>
+
+    <section class="panel">
+      <h2>Affiliate accounts</h2>
+      <div id="affiliateLoading" class="loading">
+        Loading affiliate records…
+      </div>
+      <div id="affiliateTableArea" class="table-wrap" hidden>
+        <table>
+          <thead>
+            <tr>
+              <th>Affiliate</th><th>Referral code</th>
+              <th>Referrals</th><th>Commissions</th>
+              <th>Commission rate</th><th>Status / Action</th>
+            </tr>
+          </thead>
+          <tbody id="affiliateRows"></tbody>
+        </table>
+        <div id="affiliateEmpty" class="empty" hidden>
+          No affiliate accounts found.
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Commission ledger</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Affiliate</th><th>Invoice</th><th>Amount</th>
+              <th>Status</th><th>Update</th>
+            </tr>
+          </thead>
+          <tbody id="affiliateCommissionRows"></tbody>
+        </table>
+        <div id="affiliateCommissionEmpty" class="empty" hidden>
+          No commission records found.
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Payout requests</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Affiliate</th><th>Amount</th><th>Current status</th>
+              <th>Payment reference</th><th>Update</th>
+            </tr>
+          </thead>
+          <tbody id="affiliatePayoutRows"></tbody>
+        </table>
+        <div id="affiliatePayoutEmpty" class="empty" hidden>
+          No payout requests found.
+        </div>
+      </div>
+      <p class="ticket-meta">
+        Mark a payout as paid only after independently verifying the
+        external payment. A payment reference is mandatory.
+      </p>
+    </section>
+  </section>
+
 </main>
 
 <script>
@@ -464,7 +550,9 @@ const state = {
   projects: [], projectTasks: [], projectCustomers: [], projectLoaded: false,
   workspace: "leads", ticketPage: 1, ticketLimit: 25,
   ticketTotalPages: 0, tickets: [], selectedTicket: null,
-  ticketLoading: false, ticketDetailLoading: false
+  ticketLoading: false, ticketDetailLoading: false,
+  affiliateLoaded: false, affiliates: [], affiliateCommissions: [],
+  affiliatePayouts: []
 };
 
 const statuses = ["new","contacted","qualified","proposal","won","lost","spam"];
@@ -660,20 +748,233 @@ function canManageTickets() {
   return isManager();
 }
 
+
+function affiliateAmount(minor, currency) {
+  const value = Number(minor);
+  const code = /^[A-Z]{3}$/.test(String(currency || "")) ? currency : "INR";
+  if (!Number.isFinite(value)) return "—";
+  try {
+    return new Intl.NumberFormat("en-IN", {
+      style: "currency", currency: code
+    }).format(value / 100);
+  } catch {
+    return code + " " + (value / 100).toFixed(2);
+  }
+}
+
+function affiliateStatusOptions(current, allowed) {
+  return allowed.map(status =>
+    `<option value="${status}" ${status === current ? "selected" : ""}>${status}</option>`
+  ).join("");
+}
+
+function renderAffiliateWorkspace() {
+  $("affiliateRows").innerHTML = state.affiliates.map(a => `
+    <tr>
+      <td>
+        <strong>${escapeHTML(a.display_name || "—")}</strong>
+        <div class="ticket-meta">${escapeHTML(a.email || "")}</div>
+      </td>
+      <td>${escapeHTML(a.referral_code || "—")}</td>
+      <td>${Number(a.referral_count || 0)}</td>
+      <td>${Number(a.commission_count || 0)}</td>
+      <td>${(Number(a.commission_basis_points || 0) / 100).toFixed(2)}%</td>
+      <td>
+        <select class="field small-field" data-aff-status
+          data-aff-id="${escapeHTML(a.id)}"
+          aria-label="Affiliate status">
+          ${affiliateStatusOptions(a.status, ["active","suspended","rejected"])}
+        </select>
+        <button class="btn" type="button" data-aff-action="affiliate_status"
+          data-aff-id="${escapeHTML(a.id)}">Save</button>
+      </td>
+    </tr>
+  `).join("");
+
+  $("affiliateTableArea").hidden = false;
+  $("affiliateEmpty").hidden = state.affiliates.length !== 0;
+
+  $("affiliateCommissionRows").innerHTML =
+    state.affiliateCommissions.map(c => {
+      const finalized = ["paid","reversed"].includes(c.status);
+      return `
+        <tr>
+          <td>
+            ${escapeHTML(c.affiliate_name || c.referral_code || "—")}
+            <div class="ticket-meta">${escapeHTML(c.referral_code || "")}</div>
+          </td>
+          <td>${escapeHTML(c.invoice_id || "—")}</td>
+          <td>${affiliateAmount(c.amount_minor, c.currency)}</td>
+          <td>${escapeHTML(c.status || "—")}</td>
+          <td>
+            <select class="field small-field" data-commission-status
+              data-aff-id="${escapeHTML(c.id)}" ${finalized ? "disabled" : ""}>
+              ${affiliateStatusOptions(c.status, ["approved","payable","reversed"])}
+            </select>
+            <button class="btn" type="button" data-aff-action="commission_status"
+              data-aff-id="${escapeHTML(c.id)}" ${finalized ? "disabled" : ""}>
+              Save
+            </button>
+          </td>
+        </tr>`;
+    }).join("");
+
+  $("affiliateCommissionEmpty").hidden =
+    state.affiliateCommissions.length !== 0;
+
+  $("affiliatePayoutRows").innerHTML = state.affiliatePayouts.map(p => {
+    const finalized = ["paid","failed","cancelled"].includes(p.status);
+    return `
+      <tr>
+        <td>
+          ${escapeHTML(p.affiliate_name || p.referral_code || "—")}
+          <div class="ticket-meta">${escapeHTML(p.referral_code || "")}</div>
+        </td>
+        <td>${affiliateAmount(p.amount_minor, p.currency)}</td>
+        <td>${escapeHTML(p.status || "—")}</td>
+        <td>
+          <input class="field small-field" type="text"
+            data-payout-reference="${escapeHTML(p.id)}"
+            maxlength="120" placeholder="External payment reference"
+            value="${escapeHTML(p.reference || "")}"
+            aria-label="Payment reference"
+            ${finalized ? "disabled" : ""}>
+        </td>
+        <td>
+          <select class="field small-field" data-payout-status
+            data-aff-id="${escapeHTML(p.id)}" ${finalized ? "disabled" : ""}>
+            ${affiliateStatusOptions(p.status,
+              ["processing","paid","failed","cancelled"])}
+          </select>
+          <button class="btn" type="button" data-aff-action="payout_status"
+            data-aff-id="${escapeHTML(p.id)}" ${finalized ? "disabled" : ""}>
+            Save
+          </button>
+        </td>
+      </tr>`;
+  }).join("");
+
+  $("affiliatePayoutEmpty").hidden = state.affiliatePayouts.length !== 0;
+}
+
+async function loadAffiliateWorkspace() {
+  if (!isManager()) return;
+
+  $("affiliateLoading").hidden = false;
+  $("affiliateTableArea").hidden = true;
+  hideNotice("affiliateNotice");
+
+  try {
+    const data = await api("/api/admin/affiliates");
+    if (!data.success) {
+      throw new Error(data.error || "Affiliate records could not be loaded.");
+    }
+
+    state.affiliates = Array.isArray(data.items) ? data.items : [];
+    state.affiliateCommissions =
+      Array.isArray(data.commissions) ? data.commissions : [];
+    state.affiliatePayouts =
+      Array.isArray(data.payouts) ? data.payouts : [];
+
+    renderAffiliateWorkspace();
+    state.affiliateLoaded = true;
+  } catch (error) {
+    showNotice("affiliateNotice",
+      error.message || "Affiliate records could not be loaded.", "error");
+  } finally {
+    $("affiliateLoading").hidden = true;
+  }
+}
+
+async function saveAffiliateAction(button) {
+  const action = button.dataset.affAction;
+  const id = button.dataset.affId;
+  if (!action || !id || !isManager()) return;
+
+  let status = "";
+  let payload = {action, id};
+
+  if (action === "affiliate_status") {
+    const control = document.querySelector(
+      `[data-aff-status][data-aff-id="${CSS.escape(id)}"]`
+    );
+    status = control?.value || "";
+  } else if (action === "commission_status") {
+    const control = document.querySelector(
+      `[data-commission-status][data-aff-id="${CSS.escape(id)}"]`
+    );
+    status = control?.value || "";
+  } else if (action === "payout_status") {
+    const control = document.querySelector(
+      `[data-payout-status][data-aff-id="${CSS.escape(id)}"]`
+    );
+    const reference = document.querySelector(
+      `[data-payout-reference="${CSS.escape(id)}"]`
+    );
+    status = control?.value || "";
+    payload.reference = reference?.value.trim() || "";
+    if (status === "paid" && payload.reference.length < 3) {
+      showNotice("affiliateNotice",
+        "Enter a valid external payment reference before marking a payout paid.",
+        "error");
+      reference?.focus();
+      return;
+    }
+  } else {
+    return;
+  }
+
+  payload.status = status;
+  button.disabled = true;
+
+  try {
+    const result = await api("/api/admin/affiliates", {
+      method: "PATCH",
+      body: payload
+    });
+    if (!result.success) {
+      throw new Error(result.error || "Affiliate update failed.");
+    }
+    showNotice("affiliateNotice", "Update saved and recorded.", "success");
+    await loadAffiliateWorkspace();
+  } catch (error) {
+    showNotice("affiliateNotice",
+      error.message || "Affiliate update failed.", "error");
+  } finally {
+    button.disabled = false;
+  }
+}
+
+$("affiliateRefreshBtn").addEventListener("click", loadAffiliateWorkspace);
+
+$("affiliateWorkspace").addEventListener("click", event => {
+  const button = event.target.closest("[data-aff-action]");
+  if (button) saveAffiliateAction(button);
+});
+
+
 function setWorkspace(name) {
-  if (!["leads","support","projects"].includes(name)) return;
+  if (!["leads","support","projects","affiliates"].includes(name)) return;
+  if (name === "affiliates" && !isManager()) return;
+
   state.workspace = name;
   $("leadWorkspace").hidden = name !== "leads";
   $("supportWorkspace").hidden = name !== "support";
   $("projectWorkspace").hidden = name !== "projects";
+  $("affiliateWorkspace").hidden = name !== "affiliates";
+
   document.querySelectorAll("[data-workspace]").forEach(button => {
     button.setAttribute("aria-selected", String(button.dataset.workspace === name));
   });
+
   $("refreshBtn").textContent =
     name === "leads" ? "↻ Refresh data" :
-    name === "support" ? "↻ Refresh tickets" : "↻ Refresh projects";
+    name === "support" ? "↻ Refresh tickets" :
+    name === "projects" ? "↻ Refresh projects" : "↻ Refresh affiliates";
+
   if (name === "support" && !state.tickets.length) loadTickets();
   if (name === "projects" && !state.projectLoaded) loadProjectWorkspace();
+  if (name === "affiliates") loadAffiliateWorkspace();
 }
 
 function ticketStatusLabel(status) {
@@ -1164,6 +1465,11 @@ $("projectTaskRows").addEventListener("change",async event=>{
 
 async function enterWorkspace(user) {
   state.user = user;
+  state.affiliateLoaded = false;
+  state.affiliates = [];
+  state.affiliateCommissions = [];
+  state.affiliatePayouts = [];
+  $("affiliateTab").hidden = !isManager();
   showDashboard();
   state.workspace = "leads";
   setWorkspace("leads");
@@ -1231,9 +1537,15 @@ $("logoutBtn").addEventListener("click", async () => {
   $("logoutBtn").disabled = false;
 });
 
+document.querySelector(".workspace-nav").addEventListener("click", event => {
+  const button = event.target.closest("[data-workspace]");
+  if (button && !button.hidden) setWorkspace(button.dataset.workspace);
+});
+
 $("refreshBtn").addEventListener("click", () => {
   if (state.workspace === "support") loadTickets();
   else if (state.workspace === "projects") loadProjectWorkspace();
+  else if (state.workspace === "affiliates") loadAffiliateWorkspace();
   else loadLeads();
 });
 $("searchBtn").addEventListener("click", () => {
